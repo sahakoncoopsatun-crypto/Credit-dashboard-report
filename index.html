@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบรายงานผลการดำเนินงานสินเชื่อ ปีบัญชี 2570 | สหกรณ์ออมทรัพย์สาธารณสุขสตูล จำกัด</title>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js (cdnjs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- SheetJS xlsx (cdnjs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            board: {
+              navy: '#0b2240',
+              navyMid: '#153661',
+              gold: '#b48327',
+              goldLight: '#f6edd9',
+            },
+            op: {
+              slate: '#0f172a',
+              teal: '#0d9488',
+              tealDark: '#115e59',
+              tealLight: '#f0fdfa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f4f6fa;
+      background-image: radial-gradient(ellipse 90% 45% at 50% -10%, rgba(11, 34, 64, 0.055), transparent);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .header-board-bg {
+      background: linear-gradient(135deg, #07172c 0%, #0e284b 52%, #081b34 100%);
+    }
+    .header-op-bg {
+      background: linear-gradient(135deg, #091322 0%, #0f2537 52%, #0a1929 100%);
+    }
+    .gold-hairline {
+      background: linear-gradient(90deg, #8c6218 0%, #e4c06e 48%, #c69638 75%, #8c6218 100%);
+    }
+    .teal-hairline {
+      background: linear-gradient(90deg, #0f766e 0%, #2dd4bf 50%, #0f766e 100%);
+    }
+    .surface-card {
+      background: #ffffff;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -4px rgba(15, 23, 42, 0.045);
+    }
+    .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+    }
+    .table-head-board {
+      background: linear-gradient(90deg, #081b34 0%, #12315a 100%);
+    }
+    .table-head-op {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    /* Print Optimization per Active Mode */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 9mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        background-image: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        font-size: 10.5px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+      .surface-card, .shadow-xs, .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+      .kpi-card:hover {
+        transform: none !important;
+      }
+      main {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none no-print"></div>
+
+  <!-- Top Institutional Metallic Hairline -->
+  <div id="top-accent-bar" class="h-1 w-full gold-hairline transition-all duration-300"></div>
+
+  <!-- =================================================================== -->
+  <!-- TOP INSTITUTIONAL BAR & DEDICATED 2-MODE SWITCHER                   -->
+  <!-- =================================================================== -->
+  <header id="top-header" class="header-board-bg text-white border-b border-[#c59638]/40 shadow-lg transition-all duration-300 relative overflow-hidden">
+    <!-- Subtle decorative geometric sheen -->
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(228,192,110,0.09),transparent_42%)]"></div>
+
+    <div class="relative max-w-[1440px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+
+      <!-- Row 1: Organization Identity & Quick Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- Official Crest Emblem -->
+          <div id="header-emblem" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#163a68] via-[#0d2444] to-[#071528] border border-[#e4c06e]/60 shadow-[0_0_20px_rgba(197,150,56,0.18)] flex flex-col items-center justify-center shrink-0 p-1.5">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#f2d07e]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+            </svg>
+            <span class="text-[8px] font-bold tracking-wider text-[#f2d07e] uppercase mt-0.5">สอ.สธ.สตูล</span>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs sm:text-sm font-semibold tracking-wide text-[#f2d07e] font-display">
+                สหกรณ์ออมทรัพย์สาธารณสุขสตูล จำกัด
+              </span>
+              <span id="mode-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.08] text-slate-100 border border-white/15 backdrop-blur-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#e4c06e]"></span>
+                โหมด: ชุดรายงานคณะกรรมการดำเนินการ (เอกสารประชุม A4)
+              </span>
+            </div>
+            <h1 class="text-base sm:text-xl font-bold text-white tracking-tight mt-0.5 leading-snug">
+              ระบบรายงานผลการดำเนินงานสินเชื่อและพยากรณ์แนวโน้ม ประจำปีบัญชี 2570
+            </h1>
+            <p class="text-xs text-slate-300/90 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span id="header-period-label">ข้อมูลจริงสะสม ณ สิ้นเดือนพฤศจิกายน 2569 (ต.ค. – พ.ย. 69) เทียบฐานจ่ายจริง ณ 30 ก.ย. ปี 2568 – 2569</span>
+              <span class="text-white/25 hidden sm:inline">•</span>
+              <span>ผู้จัดทำ: <strong class="text-[#f2d07e] font-semibold">ดำรงค์ ห. (เจ้าหน้าที่ธุรการ)</strong></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Quick Excel, Print & Reset -->
+        <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+          <input type="file" id="excel-upload-input" accept=".xlsx,.xls" class="hidden" />
+          <button onclick="document.getElementById('excel-upload-input').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-white border border-white/15 backdrop-blur-sm text-xs font-semibold transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[#f2d07e]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            อัปโหลด Excel (.xlsx)
+          </button>
+
+          <button onclick="exportStandardExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/30 shadow-sm text-xs font-semibold transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            ส่งออก Excel (12 เดือน)
+          </button>
+
+          <button id="btn-print-active" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#faf6ec] text-[#0b2240] border border-white/80 text-xs font-bold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4 text-[#0b2240]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+            </svg>
+            <span id="btn-print-label">พิมพ์ชุดเสนอคณะกรรมการ (A4)</span>
+          </button>
+
+          <button id="btn-reset" onclick="resetData()" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-100 border border-rose-400/35 text-xs font-semibold transition cursor-pointer">
+            คืนค่าตั้งต้น
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Dedicated Executive 2-Mode Switcher -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 no-print">
+        <!-- Tab 1: Board Report Mode -->
+        <button id="tab-board" onclick="switchReportMode('BOARD')" class="group flex items-center justify-between p-3.5 rounded-2xl border border-[#e4c06e]/70 bg-white/[0.11] backdrop-blur-md text-white shadow-md text-left transition-all duration-200 cursor-pointer">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d4a543] to-[#9e6e1b] text-white shadow-sm flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+            </div>
+            <div>
+              <span class="block text-sm sm:text-[15px] font-bold font-display text-white tracking-tight">
+                1. ชุดรายงานคณะกรรมการดำเนินการ
+              </span>
+              <span class="block text-xs text-slate-200/90 mt-0.5">
+                เอกสารประชุม A4 • สรุป 3 หมวดหลัก (ล้านบาท) • เทียบช่วงเดียวกัน YoY ปี 2568–2569
+              </span>
+            </div>
+          </div>
+          <span id="badge-board-active" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#c59638] text-white text-[11px] font-bold shrink-0 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+            กำลังแสดงผล
+          </span>
+        </button>
+
+        <!-- Tab 2: Operational Control Mode -->
+        <button id="tab-operational" onclick="switchReportMode('OPERATIONAL')" class="group flex items-center justify-between p-3.5 rounded-2xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 text-left transition-all duration-200 cursor-pointer">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+            </div>
+            <div>
+              <span class="block text-sm sm:text-[15px] font-bold font-display text-white tracking-tight">
+                2. ชุดรายงานเจ้าหน้าที่ปฏิบัติการ
+              </span>
+              <span class="block text-xs text-slate-300/90 mt-0.5">
+                คุมงานรายวัน (บาทเต็ม) • ครบ 14 ประเภทย่อย • บันทึกยอด & ตาราง YoY 12 เดือน
+              </span>
+            </div>
+          </div>
+          <span id="badge-op-active" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500 text-white text-[11px] font-bold shrink-0 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+            กำลังแสดงผล
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 1: BOARD REPORT MODE (คณะกรรมการดำเนินการ - ข้อมูลจริงเท่านั้น)   -->
+  <!-- =================================================================== -->
+  <main id="view-board" class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-6">
+
+    <!-- Formal Executive Meeting Memo Card -->
+    <section class="surface-card rounded-2xl overflow-hidden print-break-inside">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#081b34] via-[#173b6c] to-[#c59638]"></div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 border-b border-slate-200/80 pb-4 mb-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf8ec] border border-[#e6cf99] text-[11px] font-bold tracking-wide text-[#8f6416]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#b48327]"></span>
+              บันทึกข้อความ • เอกสารประกอบวาระการประชุมคณะกรรมการดำเนินการ
+            </div>
+            <h2 id="board-memo-title" class="text-base sm:text-lg font-bold text-[#091c34] tracking-tight leading-snug">
+              เรื่อง รายงานผลการดำเนินงานด้านสินเชื่อ ประจำปีบัญชี 2570 (ข้อมูลจริงสะสม ณ สิ้นเดือนพฤศจิกายน 2569)
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap lg:flex-col items-start lg:items-end gap-1.5 text-xs text-slate-600 shrink-0 bg-slate-50/90 border border-slate-200/70 rounded-xl px-3.5 py-2.5">
+            <p><span class="text-slate-400">ส่วนงาน:</span> <strong class="text-[#091c34] font-semibold">ฝ่ายสินเชื่อและธุรการ</strong></p>
+            <p><span class="text-slate-400">แหล่งข้อมูล:</span> <strong class="text-[#091c34] font-semibold">ชีตยอดดำเนินการ ปี 2570 & ชีตสรุปสุดท้าย ปี 68–69</strong></p>
+          </div>
+        </div>
+
+        <!-- Executive Policy Brief (Strictly Factual Structured Cards) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#091c34] flex items-center gap-2">
+              <span class="w-1 h-4 rounded-full bg-[#b48327]"></span>
+              สรุปข้อเท็จจริงผลการดำเนินงานและแนวโน้มตามข้อมูลจริง (Factual Executive Summary)
+            </h3>
+            <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">คำนวณอัตโนมัติจากข้อมูลจริงเท่านั้น</span>
+          </div>
+          <ol id="board-policy-points" class="grid grid-cols-1 gap-2.5 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+            <!-- Populated dynamically via JS -->
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Modern Formal Board KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 print-break-inside">
+      <!-- KPI 1: Target -->
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-[#0b2240]"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-slate-500 tracking-wide">1. เป้าหมายสินเชื่อ ปีบัญชี 2570</span>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="b-kpi-target" class="text-3xl font-bold font-display text-[#091c34] tabular-nums tracking-tight">1,013.80</span>
+              <span class="text-xs font-semibold text-slate-500">ล้านบาท</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#eef3f9] text-[#0b2240] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div class="h-full w-full rounded-full bg-gradient-to-r from-[#0b2240] to-[#1e4b85]"></div>
+        </div>
+        <p id="b-kpi-target-sub" class="mt-2.5 text-[11.5px] text-slate-600 tabular-nums">
+          เป้าหมายเฉลี่ย <strong>84.48 ลบ./เดือน</strong> (12 เดือน)
+        </p>
+      </div>
+
+      <!-- KPI 2: Actual YTD -->
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-[#047857]"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span id="b-kpi-actual-title" class="text-xs font-bold text-slate-500 tracking-wide">2. อนุมัติเงินกู้จริง (ต.ค.–พ.ย. 69)</span>
+            <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span id="b-kpi-actual" class="text-3xl font-bold font-display text-[#047857] tabular-nums tracking-tight">81.87</span>
+              <span class="text-xs font-semibold text-slate-500">ล้านบาท</span>
+              <span id="b-kpi-count" class="text-[11px] font-bold text-slate-700 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded-full tabular-nums">116 ราย</span>
+            </div>
+          </div>
+          <span id="b-kpi-actual-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#047857] border border-emerald-200/80 tabular-nums shrink-0">8.08%</span>
+        </div>
+        <!-- Progress bar with time-benchmark marker -->
+        <div class="mt-3.5 relative h-1.5 w-full rounded-full bg-slate-100 overflow-visible">
+          <div id="b-kpi-actual-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-500" style="width: 8.08%"></div>
+          <div id="b-kpi-bench-marker" class="absolute -top-1 w-0.5 h-3.5 bg-[#b48327] rounded-full transition-all duration-500" style="left: 16.67%" title="เกณฑ์สัดส่วนระยะเวลา"></div>
+        </div>
+        <p id="b-kpi-actual-sub" class="mt-2.5 text-[11.5px] text-[#be123c] font-semibold tabular-nums">
+          เกณฑ์เวลา 16.67% (ต่ำกว่าเกณฑ์ 87.10 ลบ.)
+        </p>
+      </div>
+
+      <!-- KPI 3: Linear Forecast -->
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-[#be123c]"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-xs font-bold text-slate-500 tracking-wide">3. แนวโน้มสิ้นปี (จากค่าเฉลี่ยจริง)</span>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="b-kpi-base" class="text-3xl font-bold font-display text-[#be123c] tabular-nums tracking-tight">491.22</span>
+              <span class="text-xs font-semibold text-slate-500">ล้านบาท</span>
+            </div>
+          </div>
+          <span id="b-kpi-base-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-[#be123c] border border-rose-200/80 tabular-nums shrink-0">48.45%</span>
+        </div>
+        <div class="mt-3.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div id="b-kpi-base-bar" class="h-full rounded-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-500" style="width: 48.45%"></div>
+        </div>
+        <p id="b-kpi-base-sub" class="mt-2.5 text-[11.5px] text-slate-600 tabular-nums">
+          เร่งรัด 10 เดือนที่เหลือ: <strong class="text-[#091c34]">93.19 ลบ./เดือน</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- Formal 3-Category Board Table (Millions of Baht) -->
+    <section class="surface-card rounded-2xl overflow-hidden print-break-inside">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#f8fafc] to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-md bg-[#091c34] text-[#f2d07e] text-[11px] font-bold font-display">ตารางที่ 1</span>
+          <h3 class="text-sm sm:text-[15px] font-bold text-[#091c34]">
+            สรุปผลการจ่ายเงินกู้จริงและเป้าหมาย แยกตามหมวดเงินกู้หลัก (หน่วย : ล้านบาท)
+          </h3>
+        </div>
+        <span id="board-table-subtitle" class="text-xs font-medium text-slate-500 bg-slate-100/90 px-3 py-1 rounded-full border border-slate-200/70">เกณฑ์สัดส่วนเวลา 2 เดือน = ร้อยละ 16.67 | เดือน ธ.ค. 69 – ก.ย. 70 ยังไม่มีข้อมูล</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="table-head-board text-white text-[11px] font-semibold">
+              <th class="py-3.5 px-4 whitespace-nowrap">หมวดเงินกู้หลัก</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-white/[0.06]">จ่ายจริง ปี 68<br><span class="font-normal text-[10px] text-slate-300">(ณ 30 ก.ย. 68)</span></th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-white/[0.06]">จ่ายจริง ปี 69<br><span class="font-normal text-[10px] text-slate-300">(ณ 30 ก.ย. 69)</span></th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">เป้าหมาย ปี 70</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">ต.ค. 69</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">พ.ย. 69</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-white/[0.04]">ธ.ค. 69 – ก.ย. 70</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-emerald-950/60">สะสมจริง ปี 70</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">% เทียบเป้า</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-white/[0.06]">แนวโน้ม 12 เดือน<br><span class="font-normal text-[10px] text-slate-300">(จากค่าเฉลี่ยจริง)</span></th>
+              <th class="py-3.5 px-4 whitespace-nowrap">สถานะตามข้อมูลจริง</th>
+            </tr>
+          </thead>
+          <tbody id="board-cat-tbody" class="divide-y divide-slate-200/80 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+          <tfoot id="board-cat-tfoot" class="table-head-board text-white font-bold text-xs">
+            <!-- Populated via JS -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Factual Board Charts (Cumulative YoY & Monthly Seasonality from Summary Sheets) -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <!-- Chart 1: Cumulative 12-Month Trend vs Target & FY2568-2569 -->
+      <div class="surface-card rounded-2xl p-5 flex flex-col justify-between print-break-inside">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-md bg-[#091c34] text-[#f2d07e] text-[10.5px] font-bold font-display">แผนภูมิที่ 1</span>
+            <h3 class="text-sm sm:text-[15px] font-bold text-[#091c34]">
+              วงเงินอนุมัติสะสม ปี 2570 เทียบเป้าหมาย และฐานจริง ปี 2568–2569
+            </h3>
+          </div>
+          <p id="b-chart-subtitle" class="text-xs text-slate-500 mb-3.5">
+            แสดงเฉพาะข้อมูลวงเงินอนุมัติสะสมที่มีการบันทึกแล้ว เทียบเส้นเป้าหมายสะสมและยอดสะสมจริงจากชีตสรุปปี 2568–2569
+          </p>
+          <div class="relative h-64 w-full">
+            <canvas id="board-forecast-chart"></canvas>
+          </div>
+        </div>
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-600">
+          <span id="board-chart-unrecorded-note"><strong>หมายเหตุ:</strong> เดือน ธ.ค. 2569 – ก.ย. 2570 ยังไม่มีข้อมูลวงเงินอนุมัติในระบบ</span>
+          <span id="b-chart-note-pace" class="font-bold text-[#091c34] bg-[#f6edd9]/70 px-2.5 py-0.5 rounded-full tabular-nums">เป้าเร่งรัด 10 เดือนที่เหลือ: 93.19 ลบ./เดือน</span>
+        </div>
+      </div>
+
+      <!-- Chart 2: Monthly Disbursement Comparison (FY2568 vs FY2569 vs FY2570) -->
+      <div class="surface-card rounded-2xl p-5 flex flex-col justify-between print-break-inside">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-md bg-[#091c34] text-[#f2d07e] text-[10.5px] font-bold font-display">แผนภูมิที่ 2</span>
+            <h3 class="text-sm sm:text-[15px] font-bold text-[#091c34]">
+              เปรียบเทียบยอดจ่ายเงินกู้จริงรายเดือน ปีบัญชี 2568 – 2570 (ชีตสรุปสุดท้าย)
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 mb-3.5">
+            แสดงรูปแบบฤดูกาลการกู้ยืมรายเดือน (ต.ค. – ก.ย.) จากชีตสรุปทะเบียนสัญญา เพื่อเปรียบเทียบช่วงเวลาเดียวกัน (YoY)
+          </p>
+          <div class="relative h-64 w-full">
+            <canvas id="board-monthly-yoy-chart"></canvas>
+          </div>
+        </div>
+        <div id="board-yoy-chart-footer" class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-600 tabular-nums">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Print-Only Official Signature Block (A4 Meeting Handout) -->
+    <section class="hidden print:grid grid-cols-3 gap-6 pt-6 mt-4 border-t border-slate-300 text-center text-[11px] text-slate-800 print-break-inside">
+      <div class="space-y-1">
+        <p class="font-bold text-[#091c34]">ผู้จัดทำรายงาน</p>
+        <div class="h-10"></div>
+        <p>ลงชื่อ ...................................................</p>
+        <p class="font-semibold">(นายดำรงค์ ห.)</p>
+        <p class="text-slate-600">ตำแหน่ง เจ้าหน้าที่ธุรการ</p>
+      </div>
+      <div class="space-y-1">
+        <p class="font-bold text-[#091c34]">ผู้ตรวจสอบ</p>
+        <div class="h-10"></div>
+        <p>ลงชื่อ ...................................................</p>
+        <p class="font-semibold">(...................................................)</p>
+        <p class="text-slate-600">ตำแหน่ง ผู้จัดการสหกรณ์</p>
+      </div>
+      <div class="space-y-1">
+        <p class="font-bold text-[#091c34]">รับทราบ / พิจารณา</p>
+        <div class="h-10"></div>
+        <p>ลงชื่อ ...................................................</p>
+        <p class="font-semibold">(...................................................)</p>
+        <p class="text-slate-600">ประธานกรรมการดำเนินการ</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 2: OPERATIONAL CONTROL MODE (เจ้าหน้าที่ปฏิบัติการ)              -->
+  <!-- =================================================================== -->
+  <main id="view-operational" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-6">
+
+    <!-- Filter & Action Toolbar -->
+    <section class="surface-card rounded-2xl overflow-hidden no-print">
+      <div class="h-1.5 w-full teal-hairline"></div>
+      <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-[11px] font-bold tracking-wide text-teal-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+            ศูนย์ควบคุมงานสินเชื่อและบันทึกข้อมูลรายเดือน (หน่วย : บาทเต็ม)
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            รายงานติดตามผลการอนุมัติเงินกู้รายประเภท (14 ประเภทย่อย) และฐานข้อมูลจริง ปี 2568–2569
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="op-filter-cat" onchange="renderOperationalView()" class="bg-slate-50 hover:bg-white border border-slate-300/90 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition cursor-pointer">
+            <option value="ALL">ทุกหมวดเงินกู้หลัก (3 หมวด)</option>
+            <option value="เงินกู้สามัญ">เงินกู้สามัญ (7 ประเภท)</option>
+            <option value="เงินกู้ฉุกเฉิน">เงินกู้ฉุกเฉิน (4 ประเภท)</option>
+            <option value="เงินกู้พิเศษ">เงินกู้พิเศษ (3 ประเภท)</option>
+          </select>
+
+          <select id="op-filter-status" onchange="renderOperationalView()" class="bg-slate-50 hover:bg-white border border-slate-300/90 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition cursor-pointer">
+            <option value="ALL">ทุกสถานะยอดจ่าย (14 รายการ)</option>
+            <option value="ACTIVE">เฉพาะรายการที่มียอดจ่ายแล้ว</option>
+            <option value="ZERO">เฉพาะรายการที่ยังไม่มียอดจ่าย (0 บาท)</option>
+          </select>
+
+          <button onclick="openEditModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-600 hover:to-teal-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+            </svg>
+            บันทึก/แก้ไขยอดรายเดือน
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operational 3 Modern KPI Cards (Exact Baht) -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-teal-600"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-slate-500 tracking-wide">ยอดจ่ายสะสมจริง (ปีบัญชี 2570)</span>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="op-kpi-actual" class="text-2xl sm:text-[26px] font-bold font-display text-teal-800 tabular-nums tracking-tight">81,870,800</span>
+              <span class="text-xs font-semibold text-slate-500">บาท</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+            </svg>
+          </div>
+        </div>
+        <p id="op-kpi-actual-sub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11.5px] text-slate-600 tabular-nums">
+          <strong>116 ราย</strong> | เฉลี่ย <strong>705,783 บาท/ราย</strong>
+        </p>
+      </div>
+
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-slate-700"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="op-kpi-latest-title" class="text-xs font-bold text-slate-500 tracking-wide">ยอดจ่ายเดือนล่าสุด (พ.ย. 69)</span>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="op-kpi-nov" class="text-2xl sm:text-[26px] font-bold font-display text-slate-900 tabular-nums tracking-tight">29,080,500</span>
+              <span class="text-xs font-semibold text-slate-500">บาท</span>
+            </div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+            </svg>
+          </div>
+        </div>
+        <p id="op-kpi-mom-sub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11.5px] text-slate-600 tabular-nums">
+          ต.ค. 69: <strong>52,790,300 บาท</strong> (68 ราย) | พ.ย. 69: 48 ราย
+        </p>
+      </div>
+
+      <div class="surface-card kpi-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-[#c59638]"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-xs font-bold text-slate-500 tracking-wide">วงเงินเป้าหมายคงเหลือทั้งปี</span>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="op-kpi-rem" class="text-2xl sm:text-[26px] font-bold font-display text-amber-800 tabular-nums tracking-tight">931,929,200</span>
+              <span class="text-xs font-semibold text-slate-500">บาท</span>
+            </div>
+          </div>
+          <span id="op-kpi-rem-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 tabular-nums shrink-0">91.92%</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div id="op-kpi-rem-bar" class="h-full rounded-full bg-gradient-to-r from-[#b48327] to-amber-400 transition-all duration-500" style="width: 91.92%"></div>
+        </div>
+        <p id="op-kpi-rem-sub" class="mt-2 text-[11.5px] text-slate-600 tabular-nums">
+          จากเป้าหมายรวม <strong>1,013,800,000 บาท</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- Operational Charts (3 Separate Cumulative Charts by Main Category) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Chart 1: เงินกู้สามัญ -->
+      <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 text-teal-300 text-[11px] font-bold font-display flex items-center justify-center">1</span>
+              <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">เงินกู้สามัญ</h3>
+            </div>
+            <span id="op-chart-ord-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70 tabular-nums">7 รายการ</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1 mb-3">วงเงินอนุมัติสะสมรายเดือนเทียบเส้นเป้าหมาย 2570 (ล้านบาท)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="op-chart-ord"></canvas>
+          </div>
+        </div>
+        <div id="op-chart-ord-footer" class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 tabular-nums"></div>
+      </div>
+
+      <!-- Chart 2: เงินกู้ฉุกเฉิน -->
+      <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 text-teal-300 text-[11px] font-bold font-display flex items-center justify-center">2</span>
+              <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">เงินกู้ฉุกเฉิน</h3>
+            </div>
+            <span id="op-chart-em-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70 tabular-nums">4 รายการ</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1 mb-3">วงเงินอนุมัติสะสมรายเดือนเทียบเส้นเป้าหมาย 2570 (ล้านบาท)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="op-chart-em"></canvas>
+          </div>
+        </div>
+        <div id="op-chart-em-footer" class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 tabular-nums"></div>
+      </div>
+
+      <!-- Chart 3: เงินกู้พิเศษ -->
+      <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 text-teal-300 text-[11px] font-bold font-display flex items-center justify-center">3</span>
+              <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">เงินกู้พิเศษ</h3>
+            </div>
+            <span id="op-chart-sp-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70 tabular-nums">3 รายการ</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1 mb-3">วงเงินอนุมัติสะสมรายเดือนเทียบเส้นเป้าหมาย 2570 (ล้านบาท)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="op-chart-sp"></canvas>
+          </div>
+        </div>
+        <div id="op-chart-sp-footer" class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 tabular-nums"></div>
+      </div>
+    </section>
+
+    <!-- Detailed 14-Subcategory Tracking Table -->
+    <section class="surface-card rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-teal-300 text-[11px] font-bold font-display">ติดตามรายประเภท</span>
+          <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">
+            ตารางติดตามผลการดำเนินงานสินเชื่อรายประเภทย่อย ประจำปีบัญชี 2570 (หน่วย : ราย / บาท)
+          </h3>
+        </div>
+        <span id="op-table-count-label" class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200/80">
+          แสดง 14 รายการ (จาก 14 ประเภท)
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="table-head-op text-white text-[11px] font-semibold">
+              <th class="py-3.5 px-3 whitespace-nowrap">หมวดหลัก</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">ประเภทเงินกู้ย่อย</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">เป้าหมาย ปี 70</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">ต.ค. 69<br><span class="font-normal text-[10px] text-slate-300">(ราย / บาท)</span></th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">พ.ย. 69<br><span class="font-normal text-[10px] text-slate-300">(ราย / บาท)</span></th>
+              <th class="py-3.5 px-2.5 text-center whitespace-nowrap bg-white/[0.05]">ธ.ค. 69 – ก.ย. 70<br><span class="font-normal text-[10px] text-slate-300">(ราย / บาท)</span></th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap bg-teal-950/90">สะสมจริง ปี 70<br><span class="font-normal text-[10px] text-teal-200">(ราย / บาท)</span></th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">% เป้า</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">เฉลี่ย/ราย</th>
+              <th class="py-3.5 px-2.5 text-right whitespace-nowrap">เป้าคงเหลือ</th>
+              <th class="py-3.5 px-3 text-center whitespace-nowrap no-print">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="op-table-tbody" class="divide-y divide-slate-200/80 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+          <tfoot id="op-table-tfoot" class="table-head-op text-white font-bold text-xs">
+            <!-- Populated via JS -->
+          </tfoot>
+        </table>
+      </div>
+      <!-- Legend for % Target Color Coding -->
+      <div class="px-5 py-3 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span id="op-legend-bench" class="font-bold text-slate-800">ความหมายของสีในช่อง % เป้า (เทียบเกณฑ์เวลา 2/12 เดือน = 16.67%) :</span>
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span id="op-legend-green">สีเขียว : ตั้งแต่ 16.67% ขึ้นไป (สูงกว่าหรือตามเกณฑ์เวลา)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-amber-700">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="op-legend-amber">สีส้ม : มากกว่า 0% แต่น้อยกว่า 16.67% (ต่ำกว่าเกณฑ์เวลา)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-rose-700">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+            สีแดง : 0.00% (ยังไม่มียอดอนุมัติ)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly YoY Summary Table (From Last Summary Sheets: FY2568 - FY2570) -->
+    <section class="surface-card rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-teal-800 text-teal-100 text-[11px] font-bold font-display">YoY 12 เดือน</span>
+            <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">
+              ตารางเปรียบเทียบยอดจ่ายเงินกู้จริงรายเดือน 12 เดือน (ปีบัญชี 2568 – 2570 | จากชีตสรุปสุดท้าย)
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            ข้อมูลรายเดือนจากชีตสรุปสุดท้ายของทะเบียนจ่ายเงินกู้ ปี 2568 และ 2569 เทียบกับยอดบันทึกจริง ปี 2570 (หน่วย : ราย / บาท)
+          </p>
+        </div>
+        <button id="btn-toggle-monthly-yoy" onclick="toggleMonthlyYoY()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer no-print">
+          ซ่อนตารางรายเดือน YoY
+        </button>
+      </div>
+      <div id="monthly-yoy-wrapper" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="table-head-op text-white text-[11px] font-semibold">
+              <th class="py-3 px-3.5 whitespace-nowrap">เดือน (ปีบัญชี)</th>
+              <th class="py-3 px-3 text-right whitespace-nowrap bg-white/[0.05]">ปี 2568 (ชีตสรุป)<br><span class="font-normal text-[10px] text-slate-300">(ราย / บาท)</span></th>
+              <th class="py-3 px-3 text-right whitespace-nowrap bg-white/[0.05]">ปี 2569 (ชีตสรุป)<br><span class="font-normal text-[10px] text-slate-300">(ราย / บาท)</span></th>
+              <th class="py-3 px-3 text-right whitespace-nowrap bg-teal-950/90">ปี 2570 (จริง)<br><span class="font-normal text-[10px] text-teal-200">(ราย / บาท)</span></th>
+              <th class="py-3 px-3 text-right whitespace-nowrap">ผลต่าง 70 เทียบ 69<br><span class="font-normal text-[10px] text-slate-300">(บาท)</span></th>
+              <th class="py-3 px-3.5 text-right whitespace-nowrap">ร้อยละ YoY<br><span class="font-normal text-[10px] text-slate-300">(70 vs 69)</span></th>
+            </tr>
+          </thead>
+          <tbody id="monthly-yoy-tbody" class="divide-y divide-slate-200/80 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+          <tfoot id="monthly-yoy-tfoot" class="table-head-op text-white font-bold text-xs">
+            <!-- Populated via JS -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Historical Reference Table (As of 30 Sep 2568 - 2569) -->
+    <section class="surface-card rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-700 text-slate-100 text-[11px] font-bold font-display">ภาคผนวก ณ 30 ก.ย.</span>
+            <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">
+              สรุปการจ่ายเงินกู้จริง ณ 30 กันยายน ปีบัญชี 2568 และ 2569 (15 รายการ)
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            ข้อมูลฐานย้อนหลังตามเอกสารสรุป ณ 30 กันยายน เพื่อใช้ประกอบการเปรียบเทียบรายประเภท
+          </p>
+        </div>
+        <button id="btn-toggle-hist" onclick="toggleHistoricalRef()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer no-print">
+          ซ่อนตารางอ้างอิง
+        </button>
+      </div>
+      <div id="hist-ref-wrapper" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="table-head-op text-white text-[11px] font-semibold">
+              <th class="py-3 px-3 text-center w-12">ลำดับ</th>
+              <th class="py-3 px-3">ประเภทเงินกู้ (ตามรายงาน ณ 30 ก.ย.)</th>
+              <th class="py-3 px-3 text-right">จ่ายจริง ปี 2569 (บาท)</th>
+              <th class="py-3 px-3 text-right">จ่ายจริง ปี 2568 (บาท)</th>
+              <th class="py-3 px-3 text-right">เพิ่ม / (ลด) (บาท)</th>
+              <th class="py-3 px-3.5 text-right">ร้อยละ</th>
+            </tr>
+          </thead>
+          <tbody id="hist-ref-tbody" class="divide-y divide-slate-200/80 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+          <tfoot id="hist-ref-tfoot" class="table-head-op text-white font-bold text-xs">
+            <!-- Populated via JS -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- INSTITUTIONAL FOOTER                                                -->
+  <!-- =================================================================== -->
+  <footer id="main-footer" class="header-board-bg text-slate-300 border-t border-[#c59638]/40 mt-auto py-3.5 text-[11.5px] no-print transition-all duration-300">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <p>สหกรณ์ออมทรัพย์สาธารณสุขสตูล จำกัด <span class="mx-2 text-white/25">•</span> ผู้จัดทำรายงาน: <strong class="text-[#f2d07e] font-semibold">ดำรงค์ ห. (ตำแหน่ง เจ้าหน้าที่ธุรการ)</strong></p>
+      <p class="text-slate-400">รายงานจากข้อมูลจริงตามเอกสารที่บันทึกไว้ในระบบเท่านั้น (ไม่มีตัวเลขจำลอง)</p>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: EDIT ACTUAL MONTHLY DATA (12 MONTHS)                         -->
+  <!-- =================================================================== -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-w-4xl w-full overflow-hidden my-8">
+
+      <div class="h-1 w-full teal-hairline"></div>
+      <div class="header-op-bg text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold font-display">บันทึก / แก้ไขข้อมูลจ่ายเงินกู้จริงรายเดือน (ปีบัญชี 2570)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">เดือนที่ยังไม่มีข้อมูลให้เว้นว่างไว้ (ระบบจะนับเฉพาะเดือนที่บันทึกข้อมูลจริงแล้วเท่านั้น)</p>
+        </div>
+        <button onclick="closeEditModal()" class="text-slate-300 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto bg-[#f8fafc]">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm">
+          <div class="md:col-span-7">
+            <label for="modal-loan-select" class="block text-xs font-bold text-slate-700 mb-1.5">ประเภทเงินกู้ย่อย (14 รายการ)</label>
+            <select id="modal-loan-select" onchange="populateModalFields(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition"></select>
+          </div>
+          <div class="md:col-span-5">
+            <label for="modal-target-2570" class="block text-xs font-bold text-slate-700 mb-1.5">เป้าหมายปี 2570 (บาท)</label>
+            <input type="number" id="modal-target-2570" min="0" step="100" oninput="updateModalPreview()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-bold text-right text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition" />
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2.5 flex items-center gap-2">
+            <span class="w-1 h-4 rounded-full bg-teal-600"></span>
+            ยอดจ่ายเงินกู้จริงรายเดือน (ต.ค. 2569 – ก.ย. 2570)
+          </h4>
+          <div id="modal-months-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <div class="bg-white px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div id="modal-live-summary" class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums"></div>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button onclick="saveEditModal()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-600 hover:to-teal-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            บันทึกข้อมูลจริง
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT ENGINE (STRICTLY ACTUAL DATA ONLY)                      -->
+  <!-- =================================================================== -->
+  <script>
+    const MONTHS_SHORT_NAME = [
+      'ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.',
+      'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.'
+    ];
+
+    const MONTHS_TH = [
+      'ต.ค. 69', 'พ.ย. 69', 'ธ.ค. 69', 'ม.ค. 70', 'ก.พ. 70', 'มี.ค. 70',
+      'เม.ย. 70', 'พ.ค. 70', 'มิ.ย. 70', 'ก.ค. 70', 'ส.ค. 70', 'ก.ย. 70'
+    ];
+
+    const MONTHS_TH_FULL = [
+      'ตุลาคม 2569', 'พฤศจิกายน 2569', 'ธันวาคม 2569', 'มกราคม 2570', 'กุมภาพันธ์ 2570', 'มีนาคม 2570',
+      'เมษายน 2570', 'พฤษภาคม 2570', 'มิถุนายน 2570', 'กรกฎาคม 2570', 'สิงหาคม 2570', 'กันยายน 2570'
+    ];
+
+    const STORAGE_KEY = 'satun_health_coop_loan_2570_v1';
+
+    // Exact 12-Month Summary from Last Summary Sheet (ปีบัญชี 2569: ต.ค. 68 – ก.ย. 69)
+    // Total = 1,353 ราย | 1,083,747,220 บาท (สามัญ 979,910,820 | ฉุกเฉิน 92,814,500 | พิเศษ 11,021,900)
+    const INITIAL_MONTHLY_2569 = [
+      { count: 63,  total: 57615800,  ord: 52398400,  em: 3971400,  sp: 1246000 }, // ต.ค. 68
+      { count: 24,  total: 28540100,  ord: 27010100,  em: 1530000,  sp: 0       }, // พ.ย. 68
+      { count: 276, total: 45528200,  ord: 41706200,  em: 3822000,  sp: 0       }, // ธ.ค. 68
+      { count: 51,  total: 31070300,  ord: 27158800,  em: 3041500,  sp: 870000  }, // ม.ค. 69
+      { count: 38,  total: 39752300,  ord: 36608300,  em: 2544000,  sp: 600000  }, // ก.พ. 69
+      { count: 113, total: 267889000, ord: 257734000, em: 9655000,  sp: 500000  }, // มี.ค. 69
+      { count: 72,  total: 99261000,  ord: 91758000,  em: 4964000,  sp: 2539000 }, // เม.ย. 69
+      { count: 88,  total: 101100800, ord: 92530100,  em: 7573700,  sp: 997000  }, // พ.ค. 69
+      { count: 123, total: 127117000, ord: 104984000, em: 22133000, sp: 0       }, // มิ.ย. 69
+      { count: 291, total: 119953220, ord: 99643820,  em: 17038000, sp: 3271400 }, // ก.ค. 69
+      { count: 127, total: 79839100,  ord: 69996200,  em: 9257400,  sp: 585500  }, // ส.ค. 69
+      { count: 87,  total: 86080400,  ord: 78382900,  em: 7284500,  sp: 413000  }  // ก.ย. 69
+    ];
+
+    // Exact 12-Month Summary from Summary Sheet (ปีบัญชี 2568: ต.ค. 67 – ก.ย. 68)
+    // Total by category sum = 1,059 ราย | 661,779,809 บาท (สามัญ 583,631,329 | ฉุกเฉิน 52,583,900 | พิเศษ 25,564,580)
+    const INITIAL_MONTHLY_2568 = [
+      { count: 59,  total: 54997600,  ord: 50946400,  em: 4051200,  sp: 0       }, // ต.ค. 67
+      { count: 52,  total: 44790880,  ord: 41903500,  em: 2591700,  sp: 295680  }, // พ.ย. 67
+      { count: 63,  total: 57877600,  ord: 45545700,  em: 5172900,  sp: 7159000 }, // ธ.ค. 67
+      { count: 72,  total: 48281000,  ord: 39902000,  em: 6445000,  sp: 1934000 }, // ม.ค. 68
+      { count: 83,  total: 85266000,  ord: 77396000,  em: 6540000,  sp: 1330000 }, // ก.พ. 68
+      { count: 92,  total: 92197600,  ord: 78386300,  em: 6877300,  sp: 6934000 }, // มี.ค. 68
+      { count: 47,  total: 24876500,  ord: 20994000,  em: 3882500,  sp: 0       }, // เม.ย. 68
+      { count: 74,  total: 51956100,  ord: 46344300,  em: 5246800,  sp: 365000  }, // พ.ค. 68
+      { count: 76,  total: 50286600,  ord: 47654000,  em: 2632600,  sp: 0       }, // มิ.ย. 68
+      { count: 296, total: 62395900,  ord: 54297300,  em: 4319900,  sp: 3778700 }, // ก.ค. 68
+      { count: 105, total: 50790029,  ord: 45725229,  em: 2884000,  sp: 2180800 }, // ส.ค. 68
+      { count: 40,  total: 38064000,  ord: 34536600,  em: 1940000,  sp: 1587400 }  // ก.ย. 68
+    ];
+
+    // Exact 15 Historical Items from Image 'ข้อมูลสรุปการจ่ายเงินกู้จริง ณ 30 กันยายน ของปีนั้นๆ'
+    const HISTORICAL_SEP30_ITEMS = [
+      { category: 'เงินกู้พิเศษ', name: 'พิเศษใช้หลักทรัพย์ค้ำประกัน (เพื่อซื้อที่ดินหรือเคหะสงเคราะห์)', y2569: 7165000.00, y2568: 21557400.00, diff: -14392400.00, pct: -66.76 },
+      { category: 'เงินกู้พิเศษ', name: 'พิเศษเฉพาะกิจ', y2569: 3856900.00, y2568: 4415500.00, diff: -558600.00, pct: -12.65 },
+      { category: 'เงินกู้ฉุกเฉิน', name: 'ฉุกเฉิน ATM', y2569: 2200.00, y2568: 24900.00, diff: -22700.00, pct: -91.16 },
+      { category: 'เงินกู้ฉุกเฉิน', name: 'ฉุกเฉินกำหนดวงเงินกู้', y2569: 1451300.00, y2568: 1528900.00, diff: -77600.00, pct: -5.08 },
+      { category: 'เงินกู้ฉุกเฉิน', name: 'สบายใจ ATM', y2569: 27240554.80, y2568: 84710660.44, diff: -57470105.64, pct: -67.84 },
+      { category: 'เงินกู้ฉุกเฉิน', name: 'สบายใจ ATM On line', y2569: 76971466.56, y2568: 204597.75, diff: 76766868.81, pct: 37520.88 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ ทั่วไป', y2569: 263560300.00, y2568: 542514000.00, diff: -278953700.00, pct: -51.42 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ ยานพาหนะ', y2569: 797720.00, y2568: 1135229.00, diff: -337509.00, pct: -29.73 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ เอนกประสงค์', y2569: 34682200.00, y2568: 34996600.00, diff: -314400.00, pct: -0.90 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ สมาชิกสมทบ', y2569: 1122700.00, y2568: 1012500.00, diff: 110200.00, pct: 10.88 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ เพื่อการศึกษา', y2569: 0.00, y2568: 3723000.00, diff: -3723000.00, pct: -100.00 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ เฉพาะกิจโครงการเพื่อแก้ปัญหาหนี้', y2569: 458600.00, y2568: 250000.00, diff: 208600.00, pct: 83.44 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ เฉพาะกิจโครงการน้ำท่วม', y2569: 6745900.00, y2568: 0.00, diff: 6745900.00, pct: 100.00 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ เพื่อชีวิตที่มั่นคง', y2569: 672408400.00, y2568: 0.00, diff: 672408400.00, pct: 100.00 },
+      { category: 'เงินกู้สามัญ', name: 'สามัญ การศึกษา', y2569: 178508.88, y2568: 0.00, diff: 178508.88, pct: 100.00 }
+    ];
+
+    // Exact 14 Sub-types from Excel 'ข้อมูลทำแดชบอร์ด สินเชื่อ.xlsx' (Sheet: 'ยอดดำเนินการ')
+    // Months 0 (Oct 69) and 1 (Nov 69) have actual recorded values; Months 2..11 (Dec 69..Sep 70) are null (unrecorded)
+    const INITIAL_LOANS = [
+      // หมวดเงินกู้พิเศษ (เป้า 2570: 14,300,000)
+      {
+        id: 'sp-1',
+        category: 'เงินกู้พิเศษ',
+        name: 'ซื้อขาย/ไถ่ถอน',
+        target2570: 10000000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'sp-2',
+        category: 'เงินกู้พิเศษ',
+        name: 'ลงทุนประกอบอาชีพ',
+        target2570: 500000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'sp-3',
+        category: 'เงินกู้พิเศษ',
+        name: 'เงินปันผล',
+        target2570: 3800000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+
+      // หมวดเงินกู้สามัญ (เป้า 2570: 933,400,000)
+      {
+        id: 'ord-1',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญทั่วไป',
+        target2570: 200000000,
+        months: [
+          { count: 7, amount: 11878000 }, { count: 8, amount: 10600000 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-2',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญยานพาหนะ',
+        target2570: 2000000,
+        months: [
+          { count: 0, amount: 0 }, { count: 1, amount: 650000 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-3',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญเอนกประสงค์',
+        target2570: 30000000,
+        months: [
+          { count: 8, amount: 2621600 }, { count: 12, amount: 5187800 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-4',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญสมาชิกสมทบ',
+        target2570: 1200000,
+        months: [
+          { count: 6, amount: 264900 }, { count: 1, amount: 42700 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-5',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญเพื่อการศึกษา',
+        target2570: 200000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-6',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญเฉพาะกิจโครงการแก้ปัญหาหนี้',
+        target2570: 0,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'ord-7',
+        category: 'เงินกู้สามัญ',
+        name: 'สามัญเพื่อชีวิตที่มั่นคง',
+        target2570: 700000000,
+        months: [
+          { count: 10, amount: 34110000 }, { count: 3, amount: 10080000 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+
+      // หมวดเงินกู้ฉุกเฉิน (เป้า 2570: 66,100,000)
+      {
+        id: 'em-1',
+        category: 'เงินกู้ฉุกเฉิน',
+        name: 'ฉุกเฉิน ATM',
+        target2570: 100000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'em-2',
+        category: 'เงินกู้ฉุกเฉิน',
+        name: 'ฉุกเฉินกำหนดวงเงิน',
+        target2570: 1000000,
+        months: [
+          { count: 24, amount: 237600 }, { count: 13, amount: 128200 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'em-3',
+        category: 'เงินกู้ฉุกเฉิน',
+        name: 'สบายใจ ATM',
+        target2570: 5000000,
+        months: [
+          { count: 0, amount: 0 }, { count: 0, amount: 0 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      },
+      {
+        id: 'em-4',
+        category: 'เงินกู้ฉุกเฉิน',
+        name: 'สบายใจ ATM On line',
+        target2570: 60000000,
+        months: [
+          { count: 13, amount: 3678200 }, { count: 10, amount: 2391800 },
+          null, null, null, null, null, null, null, null, null, null
+        ]
+      }
+    ];
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          loans: state.loans,
+          histMonthly2568: state.histMonthly2568,
+          histMonthly2569: state.histMonthly2569
+        }));
+      } catch (err) {
+        console.warn('Cannot persist to localStorage:', err);
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.loans) || parsed.loans.length !== INITIAL_LOANS.length) {
+          return false;
+        }
+        const initialIds = new Set(INITIAL_LOANS.map(l => l.id));
+        const valid = parsed.loans.every(l =>
+          l && initialIds.has(l.id) && Array.isArray(l.months) && l.months.length === 12
+        );
+        if (!valid) return false;
+        state.loans = parsed.loans;
+        if (Array.isArray(parsed.histMonthly2568) && parsed.histMonthly2568.length === 12) {
+          state.histMonthly2568 = parsed.histMonthly2568;
+        }
+        if (Array.isArray(parsed.histMonthly2569) && parsed.histMonthly2569.length === 12) {
+          state.histMonthly2569 = parsed.histMonthly2569;
+        }
+        state.isCustomData = true;
+        return true;
+      } catch (err) {
+        console.warn('Cannot read localStorage:', err);
+        return false;
+      }
+    }
+
+    function clearStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.warn('Cannot clear localStorage:', err);
+      }
+    }
+
+    const state = {
+      activeMode: 'BOARD',
+      loans: cloneObj(INITIAL_LOANS),
+      histMonthly2568: cloneObj(INITIAL_MONTHLY_2568),
+      histMonthly2569: cloneObj(INITIAL_MONTHLY_2569),
+      isCustomData: false,
+      showHistRef: true,
+      showMonthlyYoY: true
+    };
+
+    let boardForecastChart = null;
+    let boardMonthlyYoYChart = null;
+    let opChartOrd = null;
+    let opChartEm = null;
+    let opChartSp = null;
+
+    function fmtInt(num) {
+      return Math.round(Number(num) || 0).toLocaleString('th-TH');
+    }
+
+    function fmtDec(num, digits = 2) {
+      return (Number(num) || 0).toLocaleString('th-TH', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function fmtMil(baht, digits = 2) {
+      return fmtDec((Number(baht) || 0) / 1000000, digits);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-[#065f46] border-emerald-500 text-white',
+        error: 'bg-[#9f1239] border-rose-500 text-white',
+        info: 'bg-[#0b2240] border-[#b48327] text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    // Build accurate metadata from actually recorded (non-null) months across all loans
+    function getRecordedMonthMeta() {
+      const recordedIndices = [];
+      const unrecordedIndices = [];
+      for (let m = 0; m < 12; m++) {
+        const hasAnyRecord = state.loans.some(l => l.months[m] !== null && l.months[m] !== undefined);
+        if (hasAnyRecord) {
+          recordedIndices.push(m);
+        } else {
+          unrecordedIndices.push(m);
+        }
+      }
+
+      const count = recordedIndices.length;
+      const remaining = Math.max(12 - count, 0);
+      const latestIdx = count > 0 ? recordedIndices[count - 1] : -1;
+      const prevIdx = count > 1 ? recordedIndices[count - 2] : -1;
+
+      const isContiguousFromStart = count > 0 && recordedIndices.every((idx, pos) => idx === pos);
+
+      const toFullShortYear = s => s.replace('69', '2569').replace('70', '2570');
+
+      let spanShortLabel = 'ยังไม่มีข้อมูลบันทึก';
+      let spanFullLabel = 'ยังไม่มีข้อมูลบันทึก';
+      if (count === 1) {
+        spanShortLabel = MONTHS_TH[recordedIndices[0]];
+        spanFullLabel = toFullShortYear(MONTHS_TH[recordedIndices[0]]);
+      } else if (count > 1) {
+        if (isContiguousFromStart) {
+          const first = MONTHS_TH[0];
+          const last = MONTHS_TH[latestIdx];
+          const firstPrefix = first.split(' ')[0];
+          const firstYear = first.split(' ')[1];
+          const lastYear = last.split(' ')[1];
+          spanShortLabel = firstYear === lastYear ? `${firstPrefix} – ${last}` : `${first} – ${last}`;
+          spanFullLabel = firstYear === lastYear
+            ? `${firstPrefix} – ${toFullShortYear(last)}`
+            : `${toFullShortYear(first)} – ${toFullShortYear(last)}`;
+        } else {
+          spanShortLabel = recordedIndices.map(i => MONTHS_TH[i]).join(', ');
+          spanFullLabel = spanShortLabel;
+        }
+      }
+
+      let unrecordedNote = 'บันทึกข้อมูลครบทั้ง 12 เดือนแล้ว';
+      let unrecordedShortNote = 'บันทึกครบทั้ง 12 เดือนแล้ว';
+      if (unrecordedIndices.length === 12) {
+        unrecordedNote = 'ยังไม่มีข้อมูลวงเงินอนุมัติบันทึกในระบบ (ต.ค. 69 – ก.ย. 70)';
+        unrecordedShortNote = 'ยังไม่มีข้อมูลบันทึกในระบบ';
+      } else if (unrecordedIndices.length === 1) {
+        const mLabel = MONTHS_TH[unrecordedIndices[0]];
+        unrecordedNote = `เดือน ${mLabel} ยังไม่มีข้อมูลบันทึก`;
+        unrecordedShortNote = `เดือน ${mLabel} ยังไม่มีข้อมูล`;
+      } else if (unrecordedIndices.length > 1) {
+        const isContiguousTail = unrecordedIndices.every((idx, pos) => idx === unrecordedIndices[0] + pos);
+        if (isContiguousTail) {
+          const uFirst = MONTHS_TH[unrecordedIndices[0]];
+          const uLast = MONTHS_TH[unrecordedIndices[unrecordedIndices.length - 1]];
+          unrecordedNote = `เดือน ${uFirst} – ${uLast} ยังไม่มีข้อมูลบันทึก`;
+          unrecordedShortNote = `เดือน ${uFirst} – ${uLast} ยังไม่มีข้อมูล`;
+        } else {
+          const uList = unrecordedIndices.map(i => MONTHS_TH[i]).join(', ');
+          unrecordedNote = `เดือน ${uList} ยังไม่มีข้อมูลบันทึก`;
+          unrecordedShortNote = `ยังไม่บันทึก ${unrecordedIndices.length} เดือน`;
+        }
+      }
+
+      return {
+        recordedIndices,
+        unrecordedIndices,
+        count,
+        remaining,
+        latestIdx,
+        prevIdx,
+        isContiguousFromStart,
+        latestShortLabel: latestIdx >= 0 ? MONTHS_TH[latestIdx] : '-',
+        latestFullLabel: latestIdx >= 0 ? MONTHS_TH_FULL[latestIdx] : 'ยังไม่มีข้อมูล',
+        spanShortLabel,
+        spanFullLabel,
+        unrecordedNote,
+        unrecordedShortNote
+      };
+    }
+
+    function updateSharedPeriodLabels(meta) {
+      const headerEl = document.getElementById('header-period-label');
+      if (headerEl) {
+        headerEl.textContent = meta.count > 0
+          ? `ข้อมูลจริงสะสม ณ สิ้นเดือน${meta.latestFullLabel} (${meta.spanShortLabel}) เทียบฐานจ่ายจริง ณ 30 ก.ย. ปี 2568 – 2569`
+          : 'ยังไม่มีข้อมูลจ่ายเงินกู้จริงปี 2570 เทียบฐานจ่ายจริง ณ 30 ก.ย. ปี 2568 – 2569';
+      }
+    }
+
+    function getHistoricalCategoryTotals(catName) {
+      const items = HISTORICAL_SEP30_ITEMS.filter(i => i.category === catName);
+      return {
+        y2568: items.reduce((s, i) => s + i.y2568, 0),
+        y2569: items.reduce((s, i) => s + i.y2569, 0)
+      };
+    }
+
+    // =========================================================================
+    // MODE SWITCHER (BOARD REPORT vs OPERATIONAL CONTROL)
+    // =========================================================================
+    function switchReportMode(mode) {
+      state.activeMode = mode;
+
+      const viewBoard = document.getElementById('view-board');
+      const viewOp = document.getElementById('view-operational');
+      const tabBoard = document.getElementById('tab-board');
+      const tabOp = document.getElementById('tab-operational');
+      const badgeBoard = document.getElementById('badge-board-active');
+      const badgeOp = document.getElementById('badge-op-active');
+      const statusPill = document.getElementById('mode-status-pill');
+      const printLabel = document.getElementById('btn-print-label');
+      const header = document.getElementById('top-header');
+      const topAccent = document.getElementById('top-accent-bar');
+      const footer = document.getElementById('main-footer');
+
+      if (mode === 'BOARD') {
+        viewBoard.classList.remove('hidden');
+        viewOp.classList.add('hidden');
+
+        if (topAccent) topAccent.className = 'h-1 w-full gold-hairline transition-all duration-300';
+        header.className = 'header-board-bg text-white border-b border-[#c59638]/40 shadow-lg transition-all duration-300 relative overflow-hidden';
+        if (footer) footer.className = 'header-board-bg text-slate-300 border-t border-[#c59638]/40 mt-auto py-3.5 text-[11.5px] no-print transition-all duration-300';
+
+        tabBoard.className = 'group flex items-center justify-between p-3.5 rounded-2xl border border-[#e4c06e]/70 bg-white/[0.11] backdrop-blur-md text-white shadow-md text-left transition-all duration-200 cursor-pointer';
+        tabOp.className = 'group flex items-center justify-between p-3.5 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 text-left transition-all duration-200 cursor-pointer';
+        badgeBoard.classList.remove('hidden');
+        badgeOp.classList.add('hidden');
+
+        statusPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#e4c06e]"></span> โหมด: ชุดรายงานคณะกรรมการดำเนินการ (เอกสารประชุม A4)';
+        printLabel.textContent = 'พิมพ์ชุดเสนอคณะกรรมการ (A4)';
+
+        renderBoardView();
+      } else {
+        viewBoard.classList.add('hidden');
+        viewOp.classList.remove('hidden');
+
+        if (topAccent) topAccent.className = 'h-1 w-full teal-hairline transition-all duration-300';
+        header.className = 'header-op-bg text-white border-b border-teal-500/40 shadow-lg transition-all duration-300 relative overflow-hidden';
+        if (footer) footer.className = 'header-op-bg text-slate-300 border-t border-teal-500/40 mt-auto py-3.5 text-[11.5px] no-print transition-all duration-300';
+
+        tabOp.className = 'group flex items-center justify-between p-3.5 rounded-2xl border border-teal-400/70 bg-teal-500/15 backdrop-blur-md text-white shadow-md text-left transition-all duration-200 cursor-pointer';
+        tabBoard.className = 'group flex items-center justify-between p-3.5 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 text-left transition-all duration-200 cursor-pointer';
+        badgeOp.classList.remove('hidden');
+        badgeBoard.classList.add('hidden');
+
+        statusPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> โหมด: ชุดรายงานเจ้าหน้าที่ปฏิบัติการ (14 ประเภท & ฐานข้อมูลจริง)';
+        printLabel.textContent = 'พิมพ์รายงานปฏิบัติการ (A4)';
+
+        renderOperationalView();
+      }
+    }
+
+    function renderAll() {
+      const resetBtn = document.getElementById('btn-reset');
+      if (state.isCustomData) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      if (state.activeMode === 'BOARD') {
+        renderBoardView();
+      } else {
+        renderOperationalView();
+      }
+    }
+
+    // =========================================================================
+    // MODE 1 RENDERER: BOARD REPORT VIEW (STRICTLY FACTUAL)
+    // =========================================================================
+    function renderBoardView() {
+      const meta = getRecordedMonthMeta();
+      const recordedMonths = meta.count;
+      const remainingMonths = meta.remaining;
+      const timeBenchPct = (recordedMonths / 12) * 100;
+
+      updateSharedPeriodLabels(meta);
+
+      const memoTitleEl = document.getElementById('board-memo-title');
+      if (memoTitleEl) {
+        memoTitleEl.textContent = recordedMonths > 0
+          ? `เรื่อง รายงานผลการดำเนินงานด้านสินเชื่อ ประจำปีบัญชี 2570 (ข้อมูลจริงสะสม ณ สิ้นเดือน${meta.latestFullLabel})`
+          : 'เรื่อง รายงานผลการดำเนินงานด้านสินเชื่อ ประจำปีบัญชี 2570 (ยังไม่มีข้อมูลบันทึก)';
+      }
+
+      const tableSubEl = document.getElementById('board-table-subtitle');
+      if (tableSubEl) {
+        tableSubEl.textContent = `เกณฑ์สัดส่วนเวลา ${recordedMonths} เดือน = ร้อยละ ${fmtDec(timeBenchPct)} | ${meta.unrecordedShortNote}`;
+      }
+
+      const total68 = HISTORICAL_SEP30_ITEMS.reduce((s, i) => s + i.y2568, 0);
+      const total69 = HISTORICAL_SEP30_ITEMS.reduce((s, i) => s + i.y2569, 0);
+      const yoyHistPct = total68 > 0 ? ((total69 - total68) / total68) * 100 : 0;
+
+      const totalTarget70 = state.loans.reduce((s, l) => s + (l.target2570 || 0), 0);
+
+      let cumActual = 0, cumCount = 0;
+      state.loans.forEach(l => {
+        for (let m = 0; m < 12; m++) {
+          if (l.months[m]) {
+            cumActual += l.months[m].amount || 0;
+            cumCount += l.months[m].count || 0;
+          }
+        }
+      });
+
+      const progressPct = totalTarget70 > 0 ? (cumActual / totalTarget70) * 100 : 0;
+      const expectedByTime = totalTarget70 * (recordedMonths / 12);
+      const gapBaht = cumActual - expectedByTime;
+
+      const avgMonthlyActual = recordedMonths > 0 ? cumActual / recordedMonths : 0;
+      const linearEndBaht = avgMonthlyActual * 12;
+      const linearEndPct = totalTarget70 > 0 ? (linearEndBaht / totalTarget70) * 100 : 0;
+
+      const remainingTargetBaht = Math.max(totalTarget70 - cumActual, 0);
+      const requiredPaceBaht = remainingMonths > 0 ? remainingTargetBaht / remainingMonths : 0;
+
+      const histVsTargetDiff = total69 - totalTarget70;
+      const histVsTargetPct = total69 > 0 ? (Math.abs(histVsTargetDiff) / total69) * 100 : 0;
+      const histVsTargetText = histVsTargetDiff >= 0
+        ? `ตั้งไว้ต่ำกว่ายอดจ่ายจริงปี 2569 ร้อยละ ${fmtDec(histVsTargetPct)} (-${fmtMil(histVsTargetDiff)} ล้านบาท)`
+        : `ตั้งไว้สูงกว่ายอดจ่ายจริงปี 2569 ร้อยละ ${fmtDec(histVsTargetPct)} (+${fmtMil(Math.abs(histVsTargetDiff))} ล้านบาท)`;
+
+      const gapSummaryHtml = gapBaht >= 0
+        ? `สูงกว่าเกณฑ์สัดส่วนระยะเวลา ${recordedMonths}/12 เดือน (ร้อยละ ${fmtDec(timeBenchPct)}) อยู่ <strong class="text-[#065f46]">+${fmtMil(gapBaht)} ล้านบาท</strong>`
+        : `ต่ำกว่าเกณฑ์สัดส่วนระยะเวลา ${recordedMonths}/12 เดือน (ร้อยละ ${fmtDec(timeBenchPct)}) อยู่ <strong class="text-[#9f1239]">${fmtMil(Math.abs(gapBaht))} ล้านบาท</strong>`;
+
+      const paceSummaryHtml = remainingMonths > 0
+        ? `ทั้งนี้ หากต้องการบรรลุเป้าหมาย ${fmtMil(totalTarget70)} ล้านบาท ในอีก ${remainingMonths} เดือนที่เหลือ ต้องเร่งปล่อยกู้เฉลี่ย <strong class="text-[#065f46]">${fmtMil(requiredPaceBaht)} ล้านบาท/เดือน</strong>`
+        : `ทั้งนี้ บันทึกข้อมูลครบทั้ง 12 เดือนแล้ว (${cumActual >= totalTarget70 ? 'บรรลุเป้าหมายทั้งปี' : `ต่ำกว่าเป้าหมาย ${fmtMil(remainingTargetBaht)} ล้านบาท`})`;
+
+      const periodHeading = recordedMonths === 0
+        ? 'ยังไม่มีข้อมูลบันทึก'
+        : meta.isContiguousFromStart
+          ? `${recordedMonths} เดือนแรก : ${meta.spanFullLabel}`
+          : `${recordedMonths} เดือนที่บันทึก : ${meta.spanFullLabel}`;
+
+      // Same-period YoY calculation from Last Summary Sheets (FY2568 & FY2569)
+      let samePeriod69Baht = 0, samePeriod69Count = 0;
+      let samePeriod68Baht = 0, samePeriod68Count = 0;
+      meta.recordedIndices.forEach(m => {
+        samePeriod69Baht += state.histMonthly2569[m]?.total || 0;
+        samePeriod69Count += state.histMonthly2569[m]?.count || 0;
+        samePeriod68Baht += state.histMonthly2568[m]?.total || 0;
+        samePeriod68Count += state.histMonthly2568[m]?.count || 0;
+      });
+      const fullYearSummary69 = state.histMonthly2569.reduce((s, x) => s + (x?.total || 0), 0);
+      const yoy70vs69Diff = cumActual - samePeriod69Baht;
+      const yoy70vs69Pct = samePeriod69Baht > 0 ? (yoy70vs69Diff / samePeriod69Baht) * 100 : 0;
+      const share69InPeriodPct = fullYearSummary69 > 0 ? (samePeriod69Baht / fullYearSummary69) * 100 : 0;
+      const countDiff70vs69 = cumCount - samePeriod69Count;
+
+      const briefItems = [
+        `<strong>ผลการอนุมัติเงินกู้ (${periodHeading}):</strong> อนุมัติเงินกู้จริง <strong class="text-[#091c34]">${fmtMil(cumActual)} ล้านบาท</strong> (${fmtInt(cumCount)} ราย) คิดเป็น <strong class="text-[#091c34]">ร้อยละ ${fmtDec(progressPct)}</strong> ของเป้าหมายทั้งปี (${fmtMil(totalTarget70)} ล้านบาท) ${gapSummaryHtml} (${meta.unrecordedNote})`,
+        `<strong>แนวโน้มสิ้นปีคำนวณจากค่าเฉลี่ยจริง:</strong> จากยอดวงเงินอนุมัติเฉลี่ย <strong class="text-[#091c34]">${fmtMil(avgMonthlyActual)} ล้านบาท/เดือน</strong> หากคงอัตราดังกล่าวตลอด 12 เดือน จะมียอดรวม <strong class="${linearEndPct >= 100 ? 'text-[#047857]' : 'text-[#be123c]'}">${fmtMil(linearEndBaht)} ล้านบาท</strong> (ร้อยละ ${fmtDec(linearEndPct)} ของเป้าหมาย) ${paceSummaryHtml}`
+      ];
+      if (recordedMonths > 0) {
+        briefItems.push(
+          `<strong>เปรียบเทียบช่วงเวลาเดียวกันจากชีตสรุปรายเดือน (${meta.spanShortLabel}):</strong> ปี 2570 อนุมัติจริง <strong class="text-[#091c34]">${fmtMil(cumActual)} ล้านบาท</strong> (${fmtInt(cumCount)} ราย) เทียบช่วงเดียวกันปี 2569 ที่ <strong class="text-[#091c34]">${fmtMil(samePeriod69Baht)} ล้านบาท</strong> (${fmtInt(samePeriod69Count)} ราย) ต่างกัน <strong class="${yoy70vs69Diff >= 0 ? 'text-[#047857]' : 'text-[#be123c]'}">${yoy70vs69Diff >= 0 ? '+' : '-'}${fmtMil(Math.abs(yoy70vs69Diff))} ล้านบาท (${yoy70vs69Pct >= 0 ? '+' : ''}${fmtDec(yoy70vs69Pct)}%)</strong> และจำนวนราย${countDiff70vs69 >= 0 ? `เพิ่มขึ้น +${fmtInt(countDiff70vs69)}` : `ลดลง ${fmtInt(countDiff70vs69)}`} ราย (เทียบช่วงเดียวกันปี 2568: ${fmtMil(samePeriod68Baht)} ลบ. / ${fmtInt(samePeriod68Count)} ราย — ทั้งนี้ในปี 2569 ช่วงเวลาดังกล่าวคิดเป็นเพียงร้อยละ ${fmtDec(share69InPeriodPct)} ของยอดทั้งปี ${fmtMil(fullYearSummary69)} ลบ. ก่อนเร่งตัวสูงช่วง มี.ค.–ก.ย.)`
+        );
+      }
+      briefItems.push(
+        `<strong>เปรียบเทียบฐานข้อมูลอนุมัติเงินกู้ย้อนหลัง (ณ 30 ก.ย.):</strong> ปีบัญชี 2569 สหกรณ์จ่ายเงินกู้จริงรวม <strong class="text-[#091c34]">${fmtMil(total69)} ล้านบาท</strong> ${total69 >= total68 ? 'เพิ่มขึ้น' : 'ลดลง'}จากปี 2568 (${fmtMil(total68)} ล้านบาท) คิดเป็น <strong class="${yoyHistPct >= 0 ? 'text-[#047857]' : 'text-[#be123c]'}">ร้อยละ ${yoyHistPct >= 0 ? '+' : ''}${fmtDec(yoyHistPct)}</strong> โดยเป้าหมายปี 2570 (${fmtMil(totalTarget70)} ล้านบาท) ${histVsTargetText}`
+      );
+
+      // Factual Executive Brief (Structured Formal Numbered Cards)
+      document.getElementById('board-policy-points').innerHTML = briefItems.map((html, idx) => `
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-[#f8fafc] border border-slate-200/75 hover:border-slate-300/90 transition">
+          <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#0e284b] to-[#1a4378] text-[#f2d07e] text-[11px] font-bold font-display flex items-center justify-center shrink-0 mt-0.5 shadow-sm">${idx + 1}</span>
+          <div class="text-slate-700 leading-relaxed">${html}</div>
+        </li>
+      `).join('');
+
+      // Update Board 3 KPIs & Progress Bars
+      document.getElementById('b-kpi-target').textContent = fmtMil(totalTarget70);
+      document.getElementById('b-kpi-target-sub').innerHTML = `เป้าหมายเฉลี่ย <strong class="text-[#091c34]">${fmtMil(totalTarget70 / 12)} ลบ./เดือน</strong> (12 เดือน)`;
+
+      document.getElementById('b-kpi-actual-title').textContent = `2. อนุมัติเงินกู้จริง (${recordedMonths} เดือน)`;
+      document.getElementById('b-kpi-actual-pct').textContent = `${fmtDec(progressPct)}%`;
+      document.getElementById('b-kpi-actual').textContent = fmtMil(cumActual);
+      document.getElementById('b-kpi-count').textContent = `${fmtInt(cumCount)} ราย`;
+
+      const actualBarEl = document.getElementById('b-kpi-actual-bar');
+      if (actualBarEl) actualBarEl.style.width = `${Math.min(Math.max(progressPct, 0), 100)}%`;
+      const benchMarkerEl = document.getElementById('b-kpi-bench-marker');
+      if (benchMarkerEl) benchMarkerEl.style.left = `${Math.min(Math.max(timeBenchPct, 0), 99)}%`;
+
+      const kpiActualSubEl = document.getElementById('b-kpi-actual-sub');
+      kpiActualSubEl.textContent = gapBaht >= 0
+        ? `เกณฑ์เวลา ${fmtDec(timeBenchPct)}% (สูงกว่าเกณฑ์ +${fmtMil(gapBaht)} ลบ.)`
+        : `เกณฑ์เวลา ${fmtDec(timeBenchPct)}% (ต่ำกว่าเกณฑ์ ${fmtMil(Math.abs(gapBaht))} ลบ.)`;
+      kpiActualSubEl.className = `mt-2.5 text-[11.5px] font-semibold tabular-nums ${gapBaht >= 0 ? 'text-[#047857]' : 'text-[#be123c]'}`;
+
+      document.getElementById('b-kpi-base-pct').textContent = `${fmtDec(linearEndPct)}%`;
+      document.getElementById('b-kpi-base').textContent = fmtMil(linearEndBaht);
+      const baseBarEl = document.getElementById('b-kpi-base-bar');
+      if (baseBarEl) baseBarEl.style.width = `${Math.min(Math.max(linearEndPct, 0), 100)}%`;
+      document.getElementById('b-kpi-base-sub').innerHTML = remainingMonths > 0
+        ? `เร่งรัด ${remainingMonths} เดือนที่เหลือ: <strong class="text-[#091c34]">${fmtMil(requiredPaceBaht)} ลบ./เดือน</strong>`
+        : `บันทึกครบ 12 เดือนแล้ว: <strong class="text-[#091c34]">คงเหลือ ${fmtMil(remainingTargetBaht)} ลบ.</strong>`;
+
+      const chartSubEl = document.getElementById('b-chart-subtitle');
+      if (chartSubEl) {
+        chartSubEl.textContent = `แสดงเฉพาะข้อมูลวงเงินอนุมัติสะสมที่มีการบันทึกแล้ว เทียบกับเส้นเป้าหมายสะสม (${fmtMil(totalTarget70 / 12)} ลบ./เดือน)`;
+      }
+      const chartUnrecEl = document.getElementById('board-chart-unrecorded-note');
+      if (chartUnrecEl) {
+        chartUnrecEl.innerHTML = `<strong>หมายเหตุ:</strong> ${meta.unrecordedNote}`;
+      }
+      document.getElementById('b-chart-note-pace').textContent = remainingMonths > 0
+        ? `เป้าเร่งรัด ${remainingMonths} เดือนที่เหลือ: ${fmtMil(requiredPaceBaht)} ลบ./เดือน`
+        : `ผลการดำเนินงานครบ 12 เดือน: ${fmtDec(progressPct)}% ของเป้าหมาย`;
+
+      // Render 3-Category Formal Table
+      const catNames = ['เงินกู้สามัญ', 'เงินกู้ฉุกเฉิน', 'เงินกู้พิเศษ'];
+      const tbody = document.getElementById('board-cat-tbody');
+      const gPctOverall = progressPct;
+      let gOct = 0, gNov = 0, gOther = 0, gCum = 0, gLinear = 0;
+      const hasAnyOtherGlobal = state.loans.some(l => l.months.slice(2).some(m => m !== null && m !== undefined));
+
+      tbody.innerHTML = catNames.map(cName => {
+        const hist = getHistoricalCategoryTotals(cName);
+        const items = state.loans.filter(l => l.category === cName);
+        const t70 = items.reduce((s, l) => s + (l.target2570 || 0), 0);
+        const octA = items.reduce((s, l) => s + (l.months[0]?.amount || 0), 0);
+        const novA = items.reduce((s, l) => s + (l.months[1]?.amount || 0), 0);
+
+        let otherA = 0, hasOther = false;
+        items.forEach(l => {
+          for (let m = 2; m < 12; m++) {
+            if (l.months[m] !== null && l.months[m] !== undefined) {
+              hasOther = true;
+              otherA += l.months[m].amount || 0;
+            }
+          }
+        });
+
+        const cumA = octA + novA + otherA;
+        const pct = t70 > 0 ? (cumA / t70) * 100 : 0;
+        const linearEnd = recordedMonths > 0 ? (cumA / recordedMonths) * 12 : 0;
+
+        gOct += octA;
+        gNov += novA;
+        gOther += otherA;
+        gCum += cumA;
+        gLinear += linearEnd;
+
+        let statusBadge = '';
+        if (cumA === 0 && t70 > 0) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-[#9f1239] border border-rose-200 text-[11px] font-bold"><span class="w-2 h-2 rounded-full bg-[#9f1239]"></span>ยังไม่มียอดจ่าย (0.00%)</span>`;
+        } else if (recordedMonths > 0 && pct >= timeBenchPct) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#065f46] border border-emerald-200 text-[11px] font-bold"><span class="w-2 h-2 rounded-full bg-[#065f46]"></span>ตามเกณฑ์ / สูงกว่าเกณฑ์เวลา</span>`;
+        } else if (pct > gPctOverall && gPctOverall > 0) {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold"><span class="w-2 h-2 rounded-full bg-teal-600"></span>ต่ำกว่าเกณฑ์เวลา (สูงกว่าค่าเฉลี่ยรวม)</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold"><span class="w-2 h-2 rounded-full bg-amber-500"></span>ต่ำกว่าเกณฑ์เวลา (${fmtDec(timeBenchPct)}%)</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3.5 font-bold text-[#0b2240] whitespace-nowrap">${cName}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums text-slate-600 bg-slate-50/40">${fmtMil(hist.y2568)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums font-semibold text-slate-800 bg-slate-50/40">${fmtMil(hist.y2569)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums font-bold text-[#0b2240]">${fmtMil(t70)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${fmtMil(octA)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums text-slate-700">${fmtMil(novA)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums ${hasOther ? 'text-slate-700 font-semibold' : 'text-slate-400'} bg-slate-50/50">${hasOther ? fmtMil(otherA) : '-'}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums font-bold text-[#065f46] bg-emerald-50/30">${fmtMil(cumA)}</td>
+            <td class="py-3 px-2.5 text-right tabular-nums font-bold">${fmtDec(pct)}%</td>
+            <td class="py-3 px-2.5 text-right tabular-nums font-semibold text-slate-700 bg-slate-50/40">${fmtMil(linearEnd)}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const gPct = totalTarget70 > 0 ? (gCum / totalTarget70) * 100 : 0;
+      document.getElementById('board-cat-tfoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3.5">รวมทั้งสิ้น</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-slate-300">${fmtMil(total68)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-slate-200">${fmtMil(total69)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-[#f3cf7a]">${fmtMil(totalTarget70)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${fmtMil(gOct)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${fmtMil(gNov)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-slate-300">${hasAnyOtherGlobal ? fmtMil(gOther) : '-'}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-emerald-300">${fmtMil(gCum)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-emerald-300">${fmtDec(gPct)}%</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-[#f3cf7a]">${fmtMil(gLinear)}</td>
+          <td class="py-3 px-3.5 text-[11px] font-normal text-slate-200">เกณฑ์เวลา ${recordedMonths} เดือน = ${fmtDec(timeBenchPct)}%</td>
+        </tr>
+      `;
+
+      // Render Factual Board Charts (Chart 1: Cumulative YoY & Chart 2: Monthly YoY Seasonality)
+      renderBoardForecastChart(meta, totalTarget70);
+      renderBoardMonthlyYoYChart(meta);
+    }
+
+    function renderBoardForecastChart(meta, totalTarget70) {
+      const ctx = document.getElementById('board-forecast-chart').getContext('2d');
+      if (boardForecastChart) boardForecastChart.destroy();
+
+      const recordedSet = new Set(meta.recordedIndices);
+      const actualCum = [];
+      const cum69 = [];
+      const cum68 = [];
+      let run70 = 0, run69 = 0, run68 = 0;
+
+      for (let m = 0; m < 12; m++) {
+        if (recordedSet.has(m)) {
+          run70 += state.loans.reduce((s, l) => s + (l.months[m]?.amount || 0), 0);
+          actualCum.push(+(run70 / 1000000).toFixed(2));
+        } else {
+          actualCum.push(null);
+        }
+        run69 += state.histMonthly2569[m]?.total || 0;
+        cum69.push(+(run69 / 1000000).toFixed(2));
+        run68 += state.histMonthly2568[m]?.total || 0;
+        cum68.push(+(run68 / 1000000).toFixed(2));
+      }
+
+      const targetStep = (totalTarget70 / 1000000) / 12;
+      const targetLine = MONTHS_SHORT_NAME.map((_, idx) => +(targetStep * (idx + 1)).toFixed(2));
+      const maxValMil = Math.max(totalTarget70 / 1000000, run70 / 1000000, run69 / 1000000, run68 / 1000000, 10);
+      const suggestedMax = Math.ceil((maxValMil * 1.1) / 100) * 100;
+
+      boardForecastChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT_NAME,
+          datasets: [
+            {
+              label: `สะสมจริง ปี 2570 (${meta.count} เดือน)`,
+              data: actualCum,
+              borderColor: '#0b2240',
+              backgroundColor: 'rgba(11, 34, 64, 0.12)',
+              borderWidth: 3.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#0b2240',
+              spanGaps: false,
+              tension: 0.1
+            },
+            {
+              label: `เป้าหมายสะสม ปี 2570 (${fmtDec(targetStep)} ลบ./ด.)`,
+              data: targetLine,
+              borderColor: '#b48327',
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              tension: 0
+            },
+            {
+              label: 'สะสมจริง ปี 2569 (ชีตสรุป)',
+              data: cum69,
+              borderColor: '#0d9488',
+              borderWidth: 2,
+              pointRadius: 2.5,
+              pointBackgroundColor: '#0d9488',
+              tension: 0.15
+            },
+            {
+              label: 'สะสมจริง ปี 2568 (ชีตสรุป)',
+              data: cum68,
+              borderColor: '#94a3b8',
+              borderWidth: 1.8,
+              borderDash: [3, 3],
+              pointRadius: 2,
+              pointBackgroundColor: '#94a3b8',
+              tension: 0.15
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Sarabun', size: 10.5, weight: '600' }, usePointStyle: true, padding: 10 }
+            },
+            tooltip: {
+              backgroundColor: '#0b2240',
+              callbacks: {
+                label: c => c.raw !== null ? `${c.dataset.label}: ${fmtDec(c.raw)} ล้านบาท` : null
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax,
+              grid: { color: '#eef2f6' },
+              ticks: { font: { family: 'Sarabun', size: 10 }, callback: v => `${fmtInt(v)} ลบ.` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Sarabun', size: 10.5, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderBoardMonthlyYoYChart(meta) {
+      const ctx = document.getElementById('board-monthly-yoy-chart').getContext('2d');
+      if (boardMonthlyYoYChart) boardMonthlyYoYChart.destroy();
+
+      const recordedSet = new Set(meta.recordedIndices);
+      const data68 = state.histMonthly2568.map(m => +((m?.total || 0) / 1000000).toFixed(2));
+      const data69 = state.histMonthly2569.map(m => +((m?.total || 0) / 1000000).toFixed(2));
+      const data70 = MONTHS_SHORT_NAME.map((_, m) => {
+        if (!recordedSet.has(m)) return null;
+        const sumM = state.loans.reduce((s, l) => s + (l.months[m]?.amount || 0), 0);
+        return +(sumM / 1000000).toFixed(2);
+      });
+
+      const sum68 = state.histMonthly2568.reduce((s, m) => s + (m?.total || 0), 0);
+      const sum69 = state.histMonthly2569.reduce((s, m) => s + (m?.total || 0), 0);
+      const peak69 = state.histMonthly2569.reduce((best, cur, idx) => (cur.total > best.val ? { val: cur.total, idx } : best), { val: 0, idx: 0 });
+
+      const footerEl = document.getElementById('board-yoy-chart-footer');
+      if (footerEl) {
+        footerEl.innerHTML = `
+          <span>รวมทะเบียนสัญญา ปี 68: <strong>${fmtMil(sum68)} ลบ.</strong> | ปี 69: <strong class="text-teal-700">${fmtMil(sum69)} ลบ.</strong></span>
+          <span class="font-bold text-[#0b2240]">เดือนสูงสุดปี 69: ${MONTHS_SHORT_NAME[peak69.idx]} (${fmtMil(peak69.val)} ลบ.)</span>
+        `;
+      }
+
+      boardMonthlyYoYChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: MONTHS_SHORT_NAME,
+          datasets: [
+            {
+              label: 'ปี 2568 (ลบ.)',
+              data: data68,
+              backgroundColor: 'rgba(148, 163, 184, 0.65)',
+              borderColor: '#64748b',
+              borderWidth: 1,
+              borderRadius: 4
+            },
+            {
+              label: 'ปี 2569 (ลบ.)',
+              data: data69,
+              backgroundColor: 'rgba(13, 148, 136, 0.72)',
+              borderColor: '#0f766e',
+              borderWidth: 1,
+              borderRadius: 4
+            },
+            {
+              label: 'ปี 2570 จริง (ลบ.)',
+              data: data70,
+              backgroundColor: '#0b2240',
+              borderColor: '#0b2240',
+              borderWidth: 1,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Sarabun', size: 10.5, weight: '600' }, usePointStyle: true, padding: 10 }
+            },
+            tooltip: {
+              backgroundColor: '#0b2240',
+              callbacks: {
+                label: c => c.raw !== null ? `${c.dataset.label}: ${fmtDec(c.raw)} ล้านบาท` : null
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#eef2f6' },
+              ticks: { font: { family: 'Sarabun', size: 10 }, callback: v => `${fmtInt(v)} ลบ.` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Sarabun', size: 10.5, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODE 2 RENDERER: OPERATIONAL CONTROL VIEW (14 SUBCATEGORIES & HIST REF)
+    // =========================================================================
+    function renderOperationalView() {
+      const meta = getRecordedMonthMeta();
+      const recordedMonths = meta.count;
+      const timeBenchPct = (recordedMonths / 12) * 100;
+
+      updateSharedPeriodLabels(meta);
+
+      const catFilter = document.getElementById('op-filter-cat').value;
+      const statusFilter = document.getElementById('op-filter-status').value;
+
+      const totalTarget70 = state.loans.reduce((s, l) => s + (l.target2570 || 0), 0);
+      let allCumAmount = 0, allCumCount = 0;
+      let latestAmount = 0, latestCount = 0, prevAmount = 0, prevCount = 0;
+
+      state.loans.forEach(l => {
+        if (meta.latestIdx >= 0 && l.months[meta.latestIdx]) {
+          latestAmount += l.months[meta.latestIdx].amount || 0;
+          latestCount += l.months[meta.latestIdx].count || 0;
+        }
+        if (meta.prevIdx >= 0 && l.months[meta.prevIdx]) {
+          prevAmount += l.months[meta.prevIdx].amount || 0;
+          prevCount += l.months[meta.prevIdx].count || 0;
+        }
+
+        for (let m = 0; m < 12; m++) {
+          if (l.months[m]) {
+            allCumAmount += l.months[m].amount || 0;
+            allCumCount += l.months[m].count || 0;
+          }
+        }
+      });
+
+      const avgTicket = allCumCount > 0 ? allCumAmount / allCumCount : 0;
+      const remTarget = Math.max(totalTarget70 - allCumAmount, 0);
+      const remPct = totalTarget70 > 0 ? (remTarget / totalTarget70) * 100 : 0;
+
+      document.getElementById('op-kpi-actual').textContent = fmtInt(allCumAmount);
+      document.getElementById('op-kpi-actual-sub').innerHTML = `<strong>${fmtInt(allCumCount)} ราย</strong> | เฉลี่ย <strong>${fmtInt(avgTicket)} บาท/ราย</strong>`;
+
+      const latestTitleEl = document.getElementById('op-kpi-latest-title');
+      if (latestTitleEl) {
+        latestTitleEl.textContent = meta.latestIdx >= 0
+          ? `ยอดจ่ายเดือนล่าสุด (${meta.latestShortLabel})`
+          : 'ยอดจ่ายเดือนล่าสุด (ยังไม่บันทึก)';
+      }
+      document.getElementById('op-kpi-nov').textContent = fmtInt(latestAmount);
+      if (meta.latestIdx >= 0 && meta.prevIdx >= 0) {
+        document.getElementById('op-kpi-mom-sub').innerHTML = `${MONTHS_TH[meta.prevIdx]}: <strong>${fmtInt(prevAmount)} บาท</strong> (${fmtInt(prevCount)} ราย) | ${meta.latestShortLabel}: ${fmtInt(latestCount)} ราย`;
+      } else if (meta.latestIdx >= 0) {
+        document.getElementById('op-kpi-mom-sub').innerHTML = `${meta.latestShortLabel}: <strong>${fmtInt(latestCount)} ราย</strong> (ยังไม่มีเดือนก่อนหน้าเปรียบเทียบ)`;
+      } else {
+        document.getElementById('op-kpi-mom-sub').textContent = 'ยังไม่มีข้อมูลการจ่ายเงินกู้บันทึกในระบบ';
+      }
+
+      document.getElementById('op-kpi-rem-pct').textContent = `${fmtDec(remPct)}%`;
+      document.getElementById('op-kpi-rem').textContent = fmtInt(remTarget);
+      const opRemBar = document.getElementById('op-kpi-rem-bar');
+      if (opRemBar) opRemBar.style.width = `${Math.min(Math.max(remPct, 0), 100)}%`;
+      document.getElementById('op-kpi-rem-sub').innerHTML = `จากเป้าหมายรวม <strong>${fmtInt(totalTarget70)} บาท</strong>`;
+
+      const legendBenchEl = document.getElementById('op-legend-bench');
+      const legendGreenEl = document.getElementById('op-legend-green');
+      const legendAmberEl = document.getElementById('op-legend-amber');
+      if (legendBenchEl) {
+        legendBenchEl.textContent = `ความหมายของสีในช่อง % เป้า (เทียบเกณฑ์เวลา ${recordedMonths}/12 เดือน = ${fmtDec(timeBenchPct)}%) :`;
+      }
+      if (legendGreenEl) {
+        legendGreenEl.textContent = `สีเขียว : ตั้งแต่ ${fmtDec(timeBenchPct)}% ขึ้นไป (สูงกว่าหรือตามเกณฑ์เวลา)`;
+      }
+      if (legendAmberEl) {
+        legendAmberEl.textContent = `สีส้ม : มากกว่า 0% แต่น้อยกว่า ${fmtDec(timeBenchPct)}% (ต่ำกว่าเกณฑ์เวลา)`;
+      }
+
+      const filtered = state.loans.filter(l => {
+        let itemCum = 0;
+        for (let m = 0; m < 12; m++) {
+          if (l.months[m]) itemCum += l.months[m].amount || 0;
+        }
+        const matchCat = catFilter === 'ALL' || l.category === catFilter;
+        const matchStat = statusFilter === 'ALL' || (statusFilter === 'ACTIVE' && itemCum > 0) || (statusFilter === 'ZERO' && itemCum === 0);
+        return matchCat && matchStat;
+      });
+
+      document.getElementById('op-table-count-label').textContent = `แสดง ${filtered.length} รายการ (จาก ${state.loans.length} ประเภท)`;
+
+      const tbody = document.getElementById('op-table-tbody');
+      let g70 = 0, gOctC = 0, gOctA = 0, gNovC = 0, gNovA = 0, gOtherC = 0, gOtherA = 0, gCumC = 0, gCumA = 0, gRem = 0;
+
+      tbody.innerHTML = filtered.map(l => {
+        const octC = l.months[0]?.count || 0;
+        const octA = l.months[0]?.amount || 0;
+        const novC = l.months[1]?.count || 0;
+        const novA = l.months[1]?.amount || 0;
+
+        let otherC = 0, otherA = 0, hasOtherRecorded = false;
+        for (let m = 2; m < 12; m++) {
+          if (l.months[m] !== null && l.months[m] !== undefined) {
+            hasOtherRecorded = true;
+            otherC += l.months[m].count || 0;
+            otherA += l.months[m].amount || 0;
+          }
+        }
+
+        const cumC = octC + novC + otherC;
+        const cumA = octA + novA + otherA;
+
+        const pct = l.target2570 > 0 ? (cumA / l.target2570) * 100 : 0;
+        const avgPerCase = cumC > 0 ? cumA / cumC : 0;
+        const remT = Math.max((l.target2570 || 0) - cumA, 0);
+
+        g70 += l.target2570 || 0;
+        gOctC += octC; gOctA += octA;
+        gNovC += novC; gNovA += novA;
+        gOtherC += otherC; gOtherA += otherA;
+        gCumC += cumC; gCumA += cumA;
+        gRem += remT;
+
+        const rowBg = cumA === 0 && l.target2570 > 0 ? 'bg-rose-50/35 hover:bg-rose-50/70' : 'hover:bg-slate-50';
+        const otherCell = hasOtherRecorded
+          ? `<span class="tabular-nums font-semibold text-slate-800">${fmtInt(otherC)} / ${fmtInt(otherA)}</span>`
+          : `<span class="text-slate-400 italic">- (ยังไม่บันทึก)</span>`;
+        const pctColorClass = (recordedMonths > 0 && pct >= timeBenchPct && pct > 0)
+          ? 'text-emerald-700'
+          : pct > 0
+            ? 'text-amber-700'
+            : 'text-rose-700';
+
+        return `
+          <tr class="${rowBg} transition">
+            <td class="py-2.5 px-2.5 whitespace-nowrap text-[11px] font-semibold text-slate-500">${l.category}</td>
+            <td class="py-2.5 px-2.5 font-bold text-slate-800 whitespace-nowrap">${l.name}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums font-semibold text-slate-900">${fmtInt(l.target2570)}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums text-slate-600">${fmtInt(octC)} / ${fmtInt(octA)}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums text-slate-600">${fmtInt(novC)} / ${fmtInt(novA)}</td>
+            <td class="py-2.5 px-2.5 text-center bg-slate-50/70">${otherCell}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums font-bold text-teal-800 bg-teal-50/50">${fmtInt(cumC)} / ${fmtInt(cumA)}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums font-bold ${pctColorClass}">${fmtDec(pct)}%</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums text-slate-700">${cumC > 0 ? fmtInt(avgPerCase) : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right tabular-nums text-slate-600">${fmtInt(remT)}</td>
+            <td class="py-2.5 px-2.5 text-center no-print">
+              <button onclick="openEditModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold transition cursor-pointer">
+                บันทึกยอด
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const gPct = g70 > 0 ? (gCumA / g70) * 100 : 0;
+      const gAvg = gCumC > 0 ? gCumA / gCumC : 0;
+      const hasAnyOther = filtered.some(l => l.months.slice(2).some(m => m !== null && m !== undefined));
+
+      document.getElementById('op-table-tfoot').innerHTML = `
+        <tr>
+          <td colspan="2" class="py-3 px-2.5">รวมทั้งสิ้น (${filtered.length} ประเภท)</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-teal-300">${fmtInt(g70)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${fmtInt(gOctC)} / ${fmtInt(gOctA)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${fmtInt(gNovC)} / ${fmtInt(gNovA)}</td>
+          <td class="py-3 px-2.5 text-center text-slate-300">${hasAnyOther ? `${fmtInt(gOtherC)} / ${fmtInt(gOtherA)}` : '- (ยังไม่บันทึก)'}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-emerald-300">${fmtInt(gCumC)} / ${fmtInt(gCumA)}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums text-emerald-300">${fmtDec(gPct)}%</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${gCumC > 0 ? fmtInt(gAvg) : '-'}</td>
+          <td class="py-3 px-2.5 text-right tabular-nums">${fmtInt(gRem)}</td>
+          <td class="py-3 px-2.5 no-print"></td>
+        </tr>
+      `;
+
+      renderOperationalCharts(meta);
+      renderMonthlyYoYTable(meta);
+      renderHistoricalReferenceTable();
+    }
+
+    function renderMonthlyYoYTable(meta) {
+      const tbody = document.getElementById('monthly-yoy-tbody');
+      const tfoot = document.getElementById('monthly-yoy-tfoot');
+      if (!tbody || !tfoot) return;
+
+      const recordedSet = new Set(meta.recordedIndices);
+      let s68C = 0, s68A = 0, s69C = 0, s69A = 0, s70C = 0, s70A = 0;
+      let sp69A = 0, sp70A = 0;
+
+      tbody.innerHTML = MONTHS_SHORT_NAME.map((mShort, m) => {
+        const m68 = state.histMonthly2568[m] || { count: 0, total: 0 };
+        const m69 = state.histMonthly2569[m] || { count: 0, total: 0 };
+        const has70 = recordedSet.has(m);
+
+        let m70C = 0, m70A = 0;
+        if (has70) {
+          state.loans.forEach(l => {
+            if (l.months[m]) {
+              m70C += l.months[m].count || 0;
+              m70A += l.months[m].amount || 0;
+            }
+          });
+          s70C += m70C;
+          s70A += m70A;
+          sp69A += m69.total;
+          sp70A += m70A;
+        }
+
+        s68C += m68.count; s68A += m68.total;
+        s69C += m69.count; s69A += m69.total;
+
+        let diffHtml = '<span class="text-slate-400 italic">-</span>';
+        let pctHtml = '<span class="text-slate-400 italic">-</span>';
+        if (has70) {
+          const diff = m70A - m69.total;
+          const pct = m69.total > 0 ? (diff / m69.total) * 100 : 0;
+          const colorCls = diff >= 0 ? 'text-emerald-700' : 'text-rose-700';
+          diffHtml = `<span class="font-semibold ${colorCls}">${diff >= 0 ? '+' : '-'}${fmtInt(Math.abs(diff))}</span>`;
+          pctHtml = `<span class="font-bold ${colorCls}">${pct >= 0 ? '+' : ''}${fmtDec(pct)}%</span>`;
+        }
+
+        const cell70 = has70
+          ? `<span class="font-bold text-teal-800">${fmtInt(m70C)} / ${fmtInt(m70A)}</span>`
+          : `<span class="text-slate-400 italic">- (ยังไม่บันทึก)</span>`;
+
+        return `
+          <tr class="${has70 ? 'bg-teal-50/30 hover:bg-teal-50/60' : 'hover:bg-slate-50'} transition">
+            <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${m + 1}. ${mShort} (${MONTHS_TH[m]})</td>
+            <td class="py-2 px-3 text-right tabular-nums text-slate-600 bg-slate-50/40">${fmtInt(m68.count)} / ${fmtInt(m68.total)}</td>
+            <td class="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 bg-slate-50/40">${fmtInt(m69.count)} / ${fmtInt(m69.total)}</td>
+            <td class="py-2 px-3 text-right tabular-nums bg-teal-50/40">${cell70}</td>
+            <td class="py-2 px-3 text-right tabular-nums">${diffHtml}</td>
+            <td class="py-2 px-3 text-right tabular-nums">${pctHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const sameDiff = sp70A - sp69A;
+      const samePct = sp69A > 0 ? (sameDiff / sp69A) * 100 : 0;
+      const sameColor = sameDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">รวมทั้งปี (12 เดือน) / สะสมปี 70 (${meta.count} ด.)</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-300">${fmtInt(s68C)} / ${fmtInt(s68A)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-200">${fmtInt(s69C)} / ${fmtInt(s69A)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-emerald-300">${fmtInt(s70C)} / ${fmtInt(s70A)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums ${sameColor}">${meta.count > 0 ? `${sameDiff >= 0 ? '+' : '-'}${fmtInt(Math.abs(sameDiff))}` : '-'}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums ${sameColor}">${meta.count > 0 ? `${samePct >= 0 ? '+' : ''}${fmtDec(samePct)}% (ช่วงเดียวกัน)` : '-'}</td>
+        </tr>
+      `;
+    }
+
+    function toggleMonthlyYoY() {
+      state.showMonthlyYoY = !state.showMonthlyYoY;
+      const wrapper = document.getElementById('monthly-yoy-wrapper');
+      const btn = document.getElementById('btn-toggle-monthly-yoy');
+      if (state.showMonthlyYoY) {
+        wrapper.classList.remove('hidden');
+        btn.textContent = 'ซ่อนตารางรายเดือน YoY';
+      } else {
+        wrapper.classList.add('hidden');
+        btn.textContent = 'แสดงตารางรายเดือน YoY';
+      }
+    }
+
+    function renderHistoricalReferenceTable() {
+      const tbody = document.getElementById('hist-ref-tbody');
+      let sum69 = 0, sum68 = 0;
+
+      tbody.innerHTML = HISTORICAL_SEP30_ITEMS.map((item, idx) => {
+        sum69 += item.y2569;
+        sum68 += item.y2568;
+        const isNeg = item.diff < 0;
+        const diffStr = item.diff < 0 ? `(${fmtDec(Math.abs(item.diff))})` : fmtDec(item.diff);
+        const pctStr = item.pct < 0 ? `(${fmtDec(Math.abs(item.pct))}%)` : `${fmtDec(item.pct)}%`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 text-center text-slate-500 tabular-nums">${idx + 1}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${item.name}</td>
+            <td class="py-2 px-3 text-right tabular-nums font-bold text-slate-900">${fmtDec(item.y2569)}</td>
+            <td class="py-2 px-3 text-right tabular-nums text-slate-600">${fmtDec(item.y2568)}</td>
+            <td class="py-2 px-3 text-right tabular-nums font-semibold ${isNeg ? 'text-rose-700' : 'text-emerald-700'}">${diffStr}</td>
+            <td class="py-2 px-3 text-right tabular-nums font-semibold ${isNeg ? 'text-rose-700' : 'text-emerald-700'}">${pctStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tfoot = document.getElementById('hist-ref-tfoot');
+      if (tfoot) {
+        const sumDiff = sum69 - sum68;
+        const sumPct = sum68 > 0 ? (sumDiff / sum68) * 100 : 0;
+        const diffColor = sumDiff < 0 ? 'text-rose-300' : 'text-emerald-300';
+        const diffStr = sumDiff < 0 ? `(${fmtDec(Math.abs(sumDiff))})` : fmtDec(sumDiff);
+        const pctStr = sumPct < 0 ? `(${fmtDec(Math.abs(sumPct))}%)` : `${fmtDec(sumPct)}%`;
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-2.5 px-3">รวมทั้งสิ้น (ณ 30 กันยายน)</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-emerald-300">${fmtDec(sum69)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-slate-300">${fmtDec(sum68)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums ${diffColor}">${diffStr}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums ${diffColor}">${pctStr}</td>
+          </tr>
+        `;
+      }
+    }
+
+    function toggleHistoricalRef() {
+      state.showHistRef = !state.showHistRef;
+      const wrapper = document.getElementById('hist-ref-wrapper');
+      const btn = document.getElementById('btn-toggle-hist');
+      if (state.showHistRef) {
+        wrapper.classList.remove('hidden');
+        btn.textContent = 'ซ่อนตารางอ้างอิง';
+      } else {
+        wrapper.classList.add('hidden');
+        btn.textContent = 'แสดงตารางอ้างอิง';
+      }
+    }
+
+    function buildCategoryChart(canvasId, existingChart, catName, sumTarget, actualCumSeries, hist69CumSeries) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (existingChart) existingChart.destroy();
+
+      const targetMil = +(sumTarget / 1000000).toFixed(2);
+      const targetStep = (sumTarget / 1000000) / 12;
+      const targetLine = MONTHS_SHORT_NAME.map((_, idx) => +(targetStep * (idx + 1)).toFixed(2));
+      const maxActual = Math.max(0, ...actualCumSeries.filter(v => v !== null));
+      const maxHist69 = Math.max(0, ...(hist69CumSeries || []).filter(v => v !== null));
+      const maxY = Math.max(targetMil, maxActual, maxHist69);
+
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT_NAME,
+          datasets: [
+            {
+              label: 'สะสมจริง ปี 70 (ลบ.)',
+              data: actualCumSeries,
+              borderColor: '#0d9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.14)',
+              fill: true,
+              borderWidth: 3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#0d9488',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5,
+              spanGaps: false,
+              tension: 0.12
+            },
+            {
+              label: 'เส้นเป้า ปี 70 (ลบ.)',
+              data: targetLine,
+              borderColor: '#0b2240',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              tension: 0
+            },
+            {
+              label: 'สะสมจริง ปี 69 (ลบ.)',
+              data: hist69CumSeries,
+              borderColor: '#b48327',
+              borderWidth: 1.8,
+              borderDash: [3, 3],
+              pointRadius: 2,
+              pointBackgroundColor: '#b48327',
+              tension: 0.12
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Sarabun', size: 10, weight: '600' }, usePointStyle: true, padding: 8 }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              callbacks: {
+                label: c => c.raw !== null ? `${c.dataset.label}: ${fmtInt(c.raw * 1000000)} บาท (${fmtDec(c.raw)} ลบ.)` : null
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: maxY > 0 ? +(maxY * 1.15).toFixed(2) : 10,
+              grid: { color: '#eef2f6' },
+              ticks: { font: { family: 'Sarabun', size: 10 }, callback: v => `${fmtDec(v, v >= 10 ? 0 : 1)} ลบ.` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Sarabun', size: 9.5, weight: '600' }, maxRotation: 45, minRotation: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderOperationalCharts(meta) {
+      const configs = [
+        { cat: 'เงินกู้สามัญ', canvasId: 'op-chart-ord', badgeId: 'op-chart-ord-badge', footerId: 'op-chart-ord-footer', ref: 'ord', histKey: 'ord' },
+        { cat: 'เงินกู้ฉุกเฉิน', canvasId: 'op-chart-em', badgeId: 'op-chart-em-badge', footerId: 'op-chart-em-footer', ref: 'em', histKey: 'em' },
+        { cat: 'เงินกู้พิเศษ', canvasId: 'op-chart-sp', badgeId: 'op-chart-sp-badge', footerId: 'op-chart-sp-footer', ref: 'sp', histKey: 'sp' }
+      ];
+
+      const recordedSet = new Set(meta.recordedIndices);
+
+      configs.forEach(cfg => {
+        const items = state.loans.filter(l => l.category === cfg.cat);
+        const sumTarget = items.reduce((s, l) => s + (l.target2570 || 0), 0);
+
+        const actualCumSeries = [];
+        const hist69CumSeries = [];
+        let runningBaht = 0, run69 = 0;
+        for (let m = 0; m < 12; m++) {
+          if (recordedSet.has(m)) {
+            runningBaht += items.reduce((s, l) => s + (l.months[m]?.amount || 0), 0);
+            actualCumSeries.push(+(runningBaht / 1000000).toFixed(2));
+          } else {
+            actualCumSeries.push(null);
+          }
+          run69 += state.histMonthly2569[m]?.[cfg.histKey] || 0;
+          hist69CumSeries.push(+(run69 / 1000000).toFixed(2));
+        }
+
+        const pct = sumTarget > 0 ? (runningBaht / sumTarget) * 100 : 0;
+
+        document.getElementById(cfg.badgeId).textContent = `ความคืบหน้า ${fmtDec(pct)}%`;
+        document.getElementById(cfg.footerId).innerHTML = `
+          <span>เป้า 70: <strong class="text-slate-900">${fmtMil(sumTarget)} ลบ.</strong></span>
+          <span>จริง 70: <strong class="text-teal-700">${fmtMil(runningBaht)} ลบ.</strong></span>
+          <span>ปี 69: <strong class="text-amber-700">${fmtMil(run69)} ลบ.</strong></span>
+        `;
+
+        if (cfg.ref === 'ord') opChartOrd = buildCategoryChart(cfg.canvasId, opChartOrd, cfg.cat, sumTarget, actualCumSeries, hist69CumSeries);
+        if (cfg.ref === 'em') opChartEm = buildCategoryChart(cfg.canvasId, opChartEm, cfg.cat, sumTarget, actualCumSeries, hist69CumSeries);
+        if (cfg.ref === 'sp') opChartSp = buildCategoryChart(cfg.canvasId, opChartSp, cfg.cat, sumTarget, actualCumSeries, hist69CumSeries);
+      });
+    }
+
+    // =========================================================================
+    // MODAL: EDIT ACTUAL MONTHLY DATA (STRICTLY RECORDED MONTHS)
+    // =========================================================================
+    function openEditModal(loanId) {
+      const modal = document.getElementById('edit-modal');
+      const select = document.getElementById('modal-loan-select');
+      select.innerHTML = state.loans.map(l => `<option value="${l.id}">[${l.category}] ${l.name}</option>`).join('');
+      const targetId = loanId || state.loans[0].id;
+      select.value = targetId;
+      populateModalFields(targetId);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function populateModalFields(loanId) {
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan) return;
+
+      document.getElementById('modal-target-2570').value = loan.target2570;
+
+      const grid = document.getElementById('modal-months-container');
+      grid.innerHTML = MONTHS_TH.map((mName, idx) => {
+        const m = loan.months[idx];
+        const cVal = m ? m.count : '';
+        const aVal = m ? m.amount : '';
+        return `
+          <div class="p-3 rounded-xl border ${m ? 'border-teal-200/90 bg-white' : 'border-slate-200/80 bg-white/80'} shadow-sm transition">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-2">
+              <span class="font-display">${mName}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${m ? 'bg-teal-50 text-teal-700 border border-teal-200/80' : 'bg-slate-100 text-slate-400'}">${m ? 'มีข้อมูลแล้ว' : 'ยังไม่บันทึก'}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">จำนวน (ราย)</label>
+                <input type="number" min="0" step="1" placeholder="-" data-m-count="${idx}" value="${cVal}" oninput="updateModalPreview()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 mb-0.5">จำนวนเงิน (บาท)</label>
+                <input type="number" min="0" step="100" placeholder="-" data-m-amount="${idx}" value="${aVal}" oninput="updateModalPreview()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateModalPreview();
+    }
+
+    function updateModalPreview() {
+      let sumC = 0, sumA = 0;
+      for (let i = 0; i < 12; i++) {
+        sumC += parseFloat(document.querySelector(`[data-m-count="${i}"]`)?.value) || 0;
+        sumA += parseFloat(document.querySelector(`[data-m-amount="${i}"]`)?.value) || 0;
+      }
+      document.getElementById('modal-live-summary').textContent = `ยอดจ่ายจริงสะสมของประเภทนี้: ${fmtInt(sumC)} ราย (${fmtInt(sumA)} บาท)`;
+    }
+
+    function saveEditModal() {
+      const loanId = document.getElementById('modal-loan-select').value;
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan) return;
+
+      loan.target2570 = Math.max(0, parseFloat(document.getElementById('modal-target-2570').value) || 0);
+
+      for (let i = 0; i < 12; i++) {
+        const rawC = document.querySelector(`[data-m-count="${i}"]`)?.value.trim();
+        const rawA = document.querySelector(`[data-m-amount="${i}"]`)?.value.trim();
+        if (rawC === '' && rawA === '') {
+          loan.months[i] = null;
+        } else {
+          loan.months[i] = {
+            count: Math.max(0, parseInt(rawC, 10) || 0),
+            amount: Math.max(0, parseFloat(rawA) || 0)
+          };
+        }
+      }
+
+      state.isCustomData = true;
+      saveStateToStorage();
+      closeEditModal();
+      renderAll();
+      showToast(`บันทึกข้อมูลจริง "${loan.name}" เรียบร้อยแล้ว (บันทึกลงเครื่องอัตโนมัติ)`, 'success');
+    }
+
+    function resetData() {
+      state.loans = cloneObj(INITIAL_LOANS);
+      state.histMonthly2568 = cloneObj(INITIAL_MONTHLY_2568);
+      state.histMonthly2569 = cloneObj(INITIAL_MONTHLY_2569);
+      state.isCustomData = false;
+      clearStorage();
+      renderAll();
+      showToast('คืนค่าข้อมูลจริงตั้งต้นเรียบร้อยแล้ว', 'info');
+    }
+
+    // =========================================================================
+    // EXCEL (.XLSX) UPLOAD & EXPORT (SHEET: ยอดดำเนินการ OR LAST SUMMARY SHEET)
+    // =========================================================================
+    document.getElementById('excel-upload-input').addEventListener('change', handleExcelUpload);
+
+    function parseNumOrNull(v) {
+      if (v === null || v === undefined || String(v).trim() === '' || String(v).trim() === '-') return null;
+      if (typeof v === 'number') return isNaN(v) ? null : v;
+      const n = parseFloat(String(v).replace(/,/g, '').trim());
+      return isNaN(n) ? null : n;
+    }
+
+    function normStr(s) {
+      return String(s || '').replace(/\s+/g, '').toLowerCase();
+    }
+
+    // Map Thai month label, ISO date, JS Date, or Excel serial date -> fiscal month index (0=ต.ค. .. 11=ก.ย.)
+    function parseMonthIndexFromCell(val) {
+      if (val === null || val === undefined || val === '') return -1;
+
+      // JS Date
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return (val.getMonth() + 3) % 12; // Oct(9)->0 .. Sep(8)->11
+      }
+
+      // Excel serial date number
+      if (typeof val === 'number' && val > 1000 && typeof XLSX !== 'undefined' && XLSX.SSF && XLSX.SSF.parse_date_code) {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d && d.m >= 1 && d.m <= 12) return (d.m + 2) % 12; // 10->0, 11->1, 12->2, 1->3..9->11
+      }
+
+      const s = String(val).trim();
+      // ISO YYYY-MM-DD
+      const iso = s.match(/^\d{4}-(\d{1,2})-\d{1,2}/);
+      if (iso) {
+        const calM = parseInt(iso[1], 10);
+        if (calM >= 1 && calM <= 12) return (calM + 2) % 12;
+      }
+
+      // Thai month keywords (ordered specifically so ก.ค./ก.พ./ก.ย., ม.ค./มี.ค./มิ.ย./เม.ย., พ.ย./พ.ค. don't collide)
+      const ns = normStr(s).replace(/\./g, '');
+      const patterns = [
+        { idx: 0, keys: ['ตค', 'ตุลาคม', 'ตต'] },
+        { idx: 1, keys: ['พย', 'พฤศจิกายน'] },
+        { idx: 2, keys: ['ธค', 'ธันวาคม'] },
+        { idx: 3, keys: ['มค', 'มกราคม'] },
+        { idx: 4, keys: ['กพ', 'กุมภาพันธ์'] },
+        { idx: 5, keys: ['มีค', 'มีนาคม'] },
+        { idx: 6, keys: ['เมย', 'เมษายน'] },
+        { idx: 7, keys: ['พค', 'พฤษภาคม'] },
+        { idx: 8, keys: ['มิย', 'มิถุนายน'] },
+        { idx: 9, keys: ['กค', 'กรกฎาคม'] },
+        { idx: 10, keys: ['สค', 'สิงหาคม'] },
+        { idx: 11, keys: ['กย', 'กันยายน'] }
+      ];
+      for (const p of patterns) {
+        if (p.keys.some(k => ns.includes(k))) return p.idx;
+      }
+      return -1;
+    }
+
+    function classifySummaryCodeColumn(headerText) {
+      const h = normStr(headerText);
+      if (!h || h.includes('รวม') || h.includes('ด/ปี')) return null;
+      if (h.includes('ชีวิตมั่นคง') || h.includes('สร')) return { cat: 'ord', loanId: 'ord-7' };
+      if (h.includes('สป') || h === 'สามัญ') return { cat: 'ord', loanId: 'ord-1' };
+      if (h.includes('สก')) return { cat: 'ord', loanId: 'ord-6' };
+      if (h.includes('สห')) return { cat: 'ord', loanId: 'ord-4' };
+      if (h.includes('สอ')) return { cat: 'ord', loanId: 'ord-3' };
+      if (h.includes('สจ')) return { cat: 'ord', loanId: 'ord-2' };
+      if (h.includes('สศ')) return { cat: 'ord', loanId: 'ord-5' };
+      if (h.includes('น้ำท่วม')) return { cat: 'ord', loanId: 'ord-6' };
+      if (h.includes('ฉฉ')) return { cat: 'em', loanId: 'em-2' };
+      if (h.includes('อบ')) return { cat: 'em', loanId: 'em-4' };
+      if (h.includes('ฉบ') || h.includes('ฉช') || h.includes('อช') || h.includes('ฉร') || h.includes('อร')) {
+        return { cat: 'em', loanId: 'em-3' };
+      }
+      if (h.includes('ปผ')) return { cat: 'sp', loanId: 'sp-3' };
+      if (h.includes('พล') || h.includes('พท')) return { cat: 'sp', loanId: 'sp-1' };
+      return null;
+    }
+
+    // Parse Format B: Last Summary Sheet (rows = ต.ค.–ก.ย., columns = loan codes สป/สร/สก/สห/สอ/ฉฉ/อบ/ปผ/พล/สศ...)
+    function parseMonthlySummarySheet(rows) {
+      const headerRowIdx = rows.findIndex(r => Array.isArray(r) && normStr(r[0]).includes('ด/ปี'));
+      if (headerRowIdx === -1) return null;
+
+      const hRow = rows[headerRowIdx] || [];
+      const maxCol = Math.max(hRow.length, (rows[headerRowIdx + 1] || []).length);
+      const colDefs = [];
+
+      for (let c = 1; c < maxCol - 1; c += 2) {
+        const pairTitle = `${hRow[c] || ''} ${hRow[c + 1] || ''}`.trim();
+        const cls = classifySummaryCodeColumn(pairTitle);
+        if (cls) {
+          colDefs.push({ countCol: c, amountCol: c + 1, cat: cls.cat, loanId: cls.loanId });
+        }
+      }
+      if (colDefs.length === 0) return null;
+
+      const topText = rows.slice(0, headerRowIdx + 1).map(r => (r || []).join(' ')).join(' ');
+      let detectedYear = 2570;
+      if (topText.includes('2568')) detectedYear = 2568;
+      else if (topText.includes('2569')) detectedYear = 2569;
+      else if (topText.includes('2570')) detectedYear = 2570;
+
+      const monthlyArr = Array.from({ length: 12 }, () => ({ count: 0, total: 0, ord: 0, em: 0, sp: 0 }));
+      const perLoanMonths = {};
+      INITIAL_LOANS.forEach(l => { perLoanMonths[l.id] = Array(12).fill(null); });
+      const foundMonths = new Set();
+
+      for (let rIdx = headerRowIdx + 1; rIdx < rows.length; rIdx++) {
+        const row = rows[rIdx];
+        if (!Array.isArray(row) || row.length < 3) continue;
+        const mIdx = parseMonthIndexFromCell(row[0]);
+        if (mIdx < 0 || mIdx > 11 || foundMonths.has(mIdx)) continue;
+        foundMonths.add(mIdx);
+
+        let mCount = 0, mOrd = 0, mEm = 0, mSp = 0;
+        colDefs.forEach(cd => {
+          const cVal = parseNumOrNull(row[cd.countCol]) || 0;
+          const aVal = parseNumOrNull(row[cd.amountCol]) || 0;
+          mCount += Math.round(cVal);
+          if (cd.cat === 'ord') mOrd += aVal;
+          else if (cd.cat === 'em') mEm += aVal;
+          else if (cd.cat === 'sp') mSp += aVal;
+
+          const cur = perLoanMonths[cd.loanId][mIdx] || { count: 0, amount: 0 };
+          cur.count += Math.round(cVal);
+          cur.amount += aVal;
+          perLoanMonths[cd.loanId][mIdx] = cur;
+        });
+
+        // Ensure all loans have 0/0 recorded for recorded months (not null)
+        INITIAL_LOANS.forEach(l => {
+          if (perLoanMonths[l.id][mIdx] === null) {
+            perLoanMonths[l.id][mIdx] = { count: 0, amount: 0 };
+          }
+        });
+
+        monthlyArr[mIdx] = {
+          count: mCount,
+          total: mOrd + mEm + mSp,
+          ord: mOrd,
+          em: mEm,
+          sp: mSp
+        };
+      }
+
+      if (foundMonths.size === 0) return null;
+      return { detectedYear, foundMonthsCount: foundMonths.size, monthlyArr, perLoanMonths };
+    }
+
+    function findMatchingLoan(candidates, rowCol0, rowCol1, matchedIds) {
+      const nCol1 = normStr(rowCol1);
+      const nLabel = normStr(`${rowCol0 || ''} ${rowCol1 || ''}`);
+
+      // Priority 1: Exact normalized match on column 2 (sub-type name)
+      if (nCol1) {
+        const exact = candidates.find(l => !matchedIds.has(l.id) && normStr(l.name) === nCol1);
+        if (exact) return exact;
+
+        const exactBase = candidates.find(l => {
+          const base = normStr(l.name.split('(')[0].split('/')[0].trim());
+          return !matchedIds.has(l.id) && base === nCol1;
+        });
+        if (exactBase) return exactBase;
+      }
+
+      // Priority 2: Longest-first full-name or base-name substring match (prevents 'สบายใจ ATM' from shadowing 'สบายใจ ATM On line')
+      const sorted = [...candidates]
+        .filter(l => !matchedIds.has(l.id))
+        .sort((a, b) => normStr(b.name).length - normStr(a.name).length);
+
+      const fullSub = sorted.find(l => nLabel.includes(normStr(l.name)));
+      if (fullSub) return fullSub;
+
+      const sortedBase = [...candidates]
+        .filter(l => !matchedIds.has(l.id))
+        .sort((a, b) => {
+          const lenA = normStr(a.name.split('(')[0].split('/')[0].trim()).length;
+          const lenB = normStr(b.name.split('(')[0].split('/')[0].trim()).length;
+          return lenB - lenA;
+        });
+
+      return sortedBase.find(l => {
+        const base = normStr(l.name.split('(')[0].split('/')[0].trim());
+        return base.length > 0 && nLabel.includes(base);
+      }) || null;
+    }
+
+    function handleExcelUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          // Use 'ยอดดำเนินการ' if present; otherwise ALWAYS use the LAST sheet (summary sheet)
+          const lastSheetName = wb.SheetNames[wb.SheetNames.length - 1];
+          const sheetName = wb.SheetNames.includes('ยอดดำเนินการ') ? 'ยอดดำเนินการ' : lastSheetName;
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+
+          // Try Format B first when sheet is a Monthly Summary Sheet (ด/ปี ... สป/สร/...)
+          const summaryParsed = parseMonthlySummarySheet(rows);
+          if (summaryParsed && sheetName !== 'ยอดดำเนินการ') {
+            if (summaryParsed.detectedYear === 2569) {
+              state.histMonthly2569 = summaryParsed.monthlyArr;
+              state.isCustomData = true;
+              saveStateToStorage();
+              renderAll();
+              showToast(`อัปเดตฐานสรุปรายเดือน ปี 2569 จากชีตสุดท้าย "${sheetName}" สำเร็จ (${summaryParsed.foundMonthsCount} เดือน)`, 'success');
+              e.target.value = '';
+              return;
+            } else if (summaryParsed.detectedYear === 2568) {
+              state.histMonthly2568 = summaryParsed.monthlyArr;
+              state.isCustomData = true;
+              saveStateToStorage();
+              renderAll();
+              showToast(`อัปเดตฐานสรุปรายเดือน ปี 2568 จากชีตสุดท้าย "${sheetName}" สำเร็จ (${summaryParsed.foundMonthsCount} เดือน)`, 'success');
+              e.target.value = '';
+              return;
+            } else {
+              const updated = cloneObj(state.loans);
+              updated.forEach(l => {
+                if (summaryParsed.perLoanMonths[l.id]) {
+                  l.months = summaryParsed.perLoanMonths[l.id];
+                }
+              });
+              state.loans = updated;
+              state.isCustomData = true;
+              saveStateToStorage();
+              renderAll();
+              showToast(`อัปเดตยอดดำเนินการ ปี ${summaryParsed.detectedYear} จากชีตสุดท้าย "${sheetName}" สำเร็จ (${summaryParsed.foundMonthsCount} เดือน)`, 'success');
+              e.target.value = '';
+              return;
+            }
+          }
+
+          // Format A: 14-row tracking sheet ('ยอดดำเนินการ' or last sheet in same layout)
+          const headerSample = rows.slice(0, 6).map(r => r.join(' ')).join(' ');
+          const hasMay70 = headerSample.includes('พ.ค') || headerSample.includes('พฤษภาคม');
+          const elevenMap = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11];
+
+          const updated = cloneObj(INITIAL_LOANS);
+          const matchedIds = new Set();
+
+          rows.forEach(row => {
+            if (!Array.isArray(row) || row.length < 3) return;
+            const c0 = String(row[0] || '').trim();
+            const c1 = String(row[1] || '').trim();
+            const label = `${c0} ${c1}`.trim();
+            if (!label) return;
+            if (normStr(c0).startsWith('รวม') || normStr(c1).startsWith('รวม')) return;
+
+            const targetLoan = findMatchingLoan(updated, c0, c1, matchedIds);
+            if (targetLoan) {
+              matchedIds.add(targetLoan.id);
+              const tVal = parseNumOrNull(row[2]);
+              if (tVal !== null && tVal >= 0) targetLoan.target2570 = tVal;
+
+              targetLoan.months = Array(12).fill(null);
+              const pairs = hasMay70 ? 12 : 11;
+              for (let p = 0; p < pairs; p++) {
+                const mIdx = hasMay70 ? p : elevenMap[p];
+                if (mIdx !== undefined) {
+                  const cVal = parseNumOrNull(row[3 + p * 2]);
+                  const aVal = parseNumOrNull(row[3 + p * 2 + 1]);
+                  if (cVal !== null || aVal !== null) {
+                    targetLoan.months[mIdx] = {
+                      count: Math.round(cVal || 0),
+                      amount: aVal || 0
+                    };
+                  }
+                }
+              }
+            }
+          });
+
+          if (matchedIds.size === 0) {
+            showToast(`ไม่พบข้อมูลในชีต "${sheetName}" กรุณาตรวจสอบไฟล์ Excel (ชีตสุดท้ายหรือชีต "ยอดดำเนินการ")`, 'error');
+            e.target.value = '';
+            return;
+          }
+
+          state.loans = updated;
+          state.isCustomData = true;
+          saveStateToStorage();
+          renderAll();
+          const msg = matchedIds.size < INITIAL_LOANS.length
+            ? `อัปเดตข้อมูลจากชีต "${sheetName}" สำเร็จ (${matchedIds.size}/${INITIAL_LOANS.length} ประเภท — รายการที่เหลือคงค่าตั้งต้น)`
+            : `อัปเดตข้อมูลจริงจากชีต "${sheetName}" สำเร็จครบทั้ง ${matchedIds.size} ประเภท`;
+          showToast(msg, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportStandardExcel() {
+      try {
+        const wb = XLSX.utils.book_new();
+        const title = ['สหกรณ์ออมทรัพย์สาธารณสุขสตูล จำกัด - รายงานผลการดำเนินงานสินเชื่อ ปีบัญชี 2570 | ผู้จัดทำ: ดำรงค์ ห. (เจ้าหน้าที่ธุรการ)'];
+        const h1 = ['หมวดเงินกู้หลัก', 'ประเภทเงินกู้ย่อย', 'เป้าหมายปี 2570 (บาท)'];
+        const h2 = ['', '', ''];
+        MONTHS_TH.forEach(m => {
+          h1.push(m, '');
+          h2.push('จำนวน (ราย)', 'จำนวนเงิน (บาท)');
+        });
+        h1.push('รวมสะสมจริง', '');
+        h2.push('รวม (ราย)', 'รวม (บาท)');
+
+        const aoa = [title, [], h1, h2];
+        state.loans.forEach(l => {
+          const r = [l.category, l.name, l.target2570];
+          let tc = 0, ta = 0;
+          l.months.forEach(m => {
+            if (m !== null && m !== undefined) {
+              r.push(m.count || 0, m.amount || 0);
+              tc += m.count || 0;
+              ta += m.amount || 0;
+            } else {
+              r.push('', '');
+            }
+          });
+          r.push(tc, ta);
+          aoa.push(r);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [{ wch: 16 }, { wch: 36 }, { wch: 18 }, ...Array(26).fill({ wch: 13 })];
+        XLSX.utils.book_append_sheet(wb, ws, 'ยอดดำเนินการ');
+        XLSX.writeFile(wb, 'รายงานสินเชื่อ_ปี2570_สหกรณ์สาธารณสุขสตูล.xlsx');
+        showToast('ส่งออกไฟล์ Excel 12 เดือน (ชีต ยอดดำเนินการ) เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('ไม่สามารถส่งออกไฟล์ Excel ได้', 'error');
+      }
+    }
+
+    // Warn before closing/reloading if edit modal has unsaved input open
+    window.addEventListener('beforeunload', (e) => {
+      const modal = document.getElementById('edit-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Initialize in Board Report Mode & restore persisted data if any
+    window.addEventListener('DOMContentLoaded', () => {
+      const restored = loadStateFromStorage();
+      switchReportMode('BOARD');
+      const resetBtn = document.getElementById('btn-reset');
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !state.isCustomData);
+      }
+      if (restored) {
+        showToast('โหลดข้อมูลที่บันทึกไว้ล่าสุดจากเครื่องเรียบร้อยแล้ว', 'info');
+      }
+    });
+  </script>
+</body>
+</html>
